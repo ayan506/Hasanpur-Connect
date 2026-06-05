@@ -8,3 +8,4 @@ export * from "./webdev_enquiries";
 export * from "./blog_posts";
 export * from "./analytics_events";
 export * from "./site_settings";
+export * from "./popups";

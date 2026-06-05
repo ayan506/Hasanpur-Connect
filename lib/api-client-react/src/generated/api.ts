@@ -42,6 +42,8 @@ import type {
   ListEnquiriesParams,
   ListProductsParams,
   ListReviewsParams,
+  Popup,
+  PopupInput,
   Product,
   ProductInput,
   Review,
@@ -2833,5 +2835,372 @@ export const useUpdateUserRole = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getUpdateUserRoleMutationOptions(options));
+    }
+
+export const getListActivePopupsUrl = () => {
+
+
+
+
+  return `/api/popups`
+}
+
+/**
+ * @summary List active popups (public)
+ */
+export const listActivePopups = async ( options?: RequestInit): Promise<Popup[]> => {
+
+  return customFetch<Popup[]>(getListActivePopupsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListActivePopupsQueryKey = () => {
+    return [
+    `/api/popups`
+    ] as const;
+    }
+
+
+export const getListActivePopupsQueryOptions = <TData = Awaited<ReturnType<typeof listActivePopups>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listActivePopups>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListActivePopupsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listActivePopups>>> = ({ signal }) => listActivePopups({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listActivePopups>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListActivePopupsQueryResult = NonNullable<Awaited<ReturnType<typeof listActivePopups>>>
+export type ListActivePopupsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List active popups (public)
+ */
+
+export function useListActivePopups<TData = Awaited<ReturnType<typeof listActivePopups>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listActivePopups>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListActivePopupsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getCreatePopupUrl = () => {
+
+
+
+
+  return `/api/popups`
+}
+
+/**
+ * @summary Create popup (admin)
+ */
+export const createPopup = async (popupInput: PopupInput, options?: RequestInit): Promise<Popup> => {
+
+  return customFetch<Popup>(getCreatePopupUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      popupInput,)
+  }
+);}
+
+
+
+
+export const getCreatePopupMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPopup>>, TError,{data: BodyType<PopupInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createPopup>>, TError,{data: BodyType<PopupInput>}, TContext> => {
+
+const mutationKey = ['createPopup'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createPopup>>, {data: BodyType<PopupInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createPopup(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreatePopupMutationResult = NonNullable<Awaited<ReturnType<typeof createPopup>>>
+    export type CreatePopupMutationBody = BodyType<PopupInput>
+    export type CreatePopupMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Create popup (admin)
+ */
+export const useCreatePopup = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPopup>>, TError,{data: BodyType<PopupInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createPopup>>,
+        TError,
+        {data: BodyType<PopupInput>},
+        TContext
+      > => {
+      return useMutation(getCreatePopupMutationOptions(options));
+    }
+
+export const getListAllPopupsUrl = () => {
+
+
+
+
+  return `/api/popups/all`
+}
+
+/**
+ * @summary List all popups (admin)
+ */
+export const listAllPopups = async ( options?: RequestInit): Promise<Popup[]> => {
+
+  return customFetch<Popup[]>(getListAllPopupsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAllPopupsQueryKey = () => {
+    return [
+    `/api/popups/all`
+    ] as const;
+    }
+
+
+export const getListAllPopupsQueryOptions = <TData = Awaited<ReturnType<typeof listAllPopups>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAllPopups>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAllPopupsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAllPopups>>> = ({ signal }) => listAllPopups({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAllPopups>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAllPopupsQueryResult = NonNullable<Awaited<ReturnType<typeof listAllPopups>>>
+export type ListAllPopupsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List all popups (admin)
+ */
+
+export function useListAllPopups<TData = Awaited<ReturnType<typeof listAllPopups>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAllPopups>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAllPopupsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getUpdatePopupUrl = (id: number,) => {
+
+
+
+
+  return `/api/popups/${id}`
+}
+
+/**
+ * @summary Update popup (admin)
+ */
+export const updatePopup = async (id: number,
+    popupInput: PopupInput, options?: RequestInit): Promise<Popup> => {
+
+  return customFetch<Popup>(getUpdatePopupUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      popupInput,)
+  }
+);}
+
+
+
+
+export const getUpdatePopupMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePopup>>, TError,{id: number;data: BodyType<PopupInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updatePopup>>, TError,{id: number;data: BodyType<PopupInput>}, TContext> => {
+
+const mutationKey = ['updatePopup'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updatePopup>>, {id: number;data: BodyType<PopupInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updatePopup(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdatePopupMutationResult = NonNullable<Awaited<ReturnType<typeof updatePopup>>>
+    export type UpdatePopupMutationBody = BodyType<PopupInput>
+    export type UpdatePopupMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Update popup (admin)
+ */
+export const useUpdatePopup = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePopup>>, TError,{id: number;data: BodyType<PopupInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updatePopup>>,
+        TError,
+        {id: number;data: BodyType<PopupInput>},
+        TContext
+      > => {
+      return useMutation(getUpdatePopupMutationOptions(options));
+    }
+
+export const getDeletePopupUrl = (id: number,) => {
+
+
+
+
+  return `/api/popups/${id}`
+}
+
+/**
+ * @summary Delete popup (admin)
+ */
+export const deletePopup = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeletePopupUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeletePopupMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePopup>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deletePopup>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deletePopup'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deletePopup>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deletePopup(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeletePopupMutationResult = NonNullable<Awaited<ReturnType<typeof deletePopup>>>
+
+    export type DeletePopupMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Delete popup (admin)
+ */
+export const useDeletePopup = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePopup>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deletePopup>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeletePopupMutationOptions(options));
     }
 

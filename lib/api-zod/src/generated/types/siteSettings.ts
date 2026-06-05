@@ -28,7 +28,17 @@ export interface SiteSettings {
   developerLinkNewTab?: boolean;
   developerLinkNofollow?: boolean;
   marqueeText?: string;
+  marqueeEnabled?: boolean;
+  marqueeSpeed?: string;
   maintenanceMode?: boolean;
   announcementText?: string;
   announcementEnabled?: boolean;
+  announcementType?: string;
+  announcementBgColor?: string;
+  announcementTextColor?: string;
+  announcementLink?: string;
+  announcementImage?: string;
+  announcementPosition?: string;
+  announcementStartDate?: string;
+  announcementEndDate?: string;
 }

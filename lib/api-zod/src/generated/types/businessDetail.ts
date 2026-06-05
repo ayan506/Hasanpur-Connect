@@ -22,7 +22,17 @@ export interface BusinessDetail {
   /** @nullable */
   address?: string | null;
   /** @nullable */
+  landmark?: string | null;
+  /** @nullable */
+  pinCode?: string | null;
+  /** @nullable */
+  latitude?: number | null;
+  /** @nullable */
+  longitude?: number | null;
+  /** @nullable */
   phone?: string | null;
+  /** @nullable */
+  alternatePhone?: string | null;
   /** @nullable */
   whatsapp?: string | null;
   /** @nullable */
@@ -39,12 +49,25 @@ export interface BusinessDetail {
   logo?: string | null;
   /** @nullable */
   coverImage?: string | null;
+  /** @nullable */
+  ownerName?: string | null;
+  /** @nullable */
+  ownerPhone?: string | null;
+  /** @nullable */
+  ownerEmail?: string | null;
   gallery?: string[];
   services?: string[];
   faqs?: Faq[];
   status: string;
   isPremium: boolean;
   isVerified: boolean;
+  isFeatured: boolean;
+  /** @nullable */
+  establishmentYear?: string | null;
+  /** @nullable */
+  gstNumber?: string | null;
+  /** @nullable */
+  panNumber?: string | null;
   /** @nullable */
   averageRating?: number | null;
   reviewCount?: number;

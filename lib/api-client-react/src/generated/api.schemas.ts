@@ -9,6 +9,41 @@ export interface HealthStatus {
   status: string;
 }
 
+export interface Popup {
+  id: number;
+  title: string;
+  /** @nullable */
+  description?: string | null;
+  type: string;
+  /** @nullable */
+  imageUrl?: string | null;
+  /** @nullable */
+  buttonText?: string | null;
+  /** @nullable */
+  buttonUrl?: string | null;
+  /** @nullable */
+  bgColor?: string | null;
+  isEnabled: boolean;
+  /** @nullable */
+  scheduleStart?: string | null;
+  /** @nullable */
+  scheduleEnd?: string | null;
+  createdAt: string;
+}
+
+export interface PopupInput {
+  title: string;
+  description?: string;
+  type: string;
+  imageUrl?: string;
+  buttonText?: string;
+  buttonUrl?: string;
+  bgColor?: string;
+  isEnabled?: boolean;
+  scheduleStart?: string;
+  scheduleEnd?: string;
+}
+
 export interface Category {
   id: number;
   name: string;
@@ -17,6 +52,8 @@ export interface Category {
   /** @nullable */
   description?: string | null;
   businessCount: number;
+  isFeatured?: boolean;
+  sortOrder?: number;
   createdAt?: string;
 }
 
@@ -24,6 +61,8 @@ export interface CategoryInput {
   name: string;
   icon: string;
   description?: string;
+  isFeatured?: boolean;
+  sortOrder?: number;
 }
 
 export interface Business {
@@ -37,7 +76,13 @@ export interface Business {
   /** @nullable */
   address?: string | null;
   /** @nullable */
+  landmark?: string | null;
+  /** @nullable */
+  pinCode?: string | null;
+  /** @nullable */
   phone?: string | null;
+  /** @nullable */
+  alternatePhone?: string | null;
   /** @nullable */
   whatsapp?: string | null;
   /** @nullable */
@@ -51,6 +96,9 @@ export interface Business {
   status: string;
   isPremium: boolean;
   isVerified: boolean;
+  isFeatured: boolean;
+  /** @nullable */
+  establishmentYear?: string | null;
   /** @nullable */
   averageRating?: number | null;
   reviewCount?: number;
@@ -112,7 +160,17 @@ export interface BusinessDetail {
   /** @nullable */
   address?: string | null;
   /** @nullable */
+  landmark?: string | null;
+  /** @nullable */
+  pinCode?: string | null;
+  /** @nullable */
+  latitude?: number | null;
+  /** @nullable */
+  longitude?: number | null;
+  /** @nullable */
   phone?: string | null;
+  /** @nullable */
+  alternatePhone?: string | null;
   /** @nullable */
   whatsapp?: string | null;
   /** @nullable */
@@ -129,12 +187,25 @@ export interface BusinessDetail {
   logo?: string | null;
   /** @nullable */
   coverImage?: string | null;
+  /** @nullable */
+  ownerName?: string | null;
+  /** @nullable */
+  ownerPhone?: string | null;
+  /** @nullable */
+  ownerEmail?: string | null;
   gallery?: string[];
   services?: string[];
   faqs?: Faq[];
   status: string;
   isPremium: boolean;
   isVerified: boolean;
+  isFeatured: boolean;
+  /** @nullable */
+  establishmentYear?: string | null;
+  /** @nullable */
+  gstNumber?: string | null;
+  /** @nullable */
+  panNumber?: string | null;
   /** @nullable */
   averageRating?: number | null;
   reviewCount?: number;
@@ -168,7 +239,12 @@ export interface BusinessInput {
   categoryId: number;
   description?: string;
   address?: string;
+  landmark?: string;
+  pinCode?: string;
+  latitude?: number;
+  longitude?: number;
   phone?: string;
+  alternatePhone?: string;
   whatsapp?: string;
   email?: string;
   website?: string;
@@ -177,6 +253,12 @@ export interface BusinessInput {
   businessHours?: BusinessInputBusinessHours;
   logo?: string;
   coverImage?: string;
+  ownerName?: string;
+  ownerPhone?: string;
+  ownerEmail?: string;
+  establishmentYear?: string;
+  gstNumber?: string;
+  panNumber?: string;
   gallery?: string[];
   services?: string[];
   faqs?: Faq[];
@@ -186,6 +268,7 @@ export interface BusinessStatusUpdate {
   status: string;
   isPremium?: boolean;
   isVerified?: boolean;
+  isFeatured?: boolean;
   /** @nullable */
   premiumExpiresAt?: string | null;
 }
@@ -381,9 +464,19 @@ export interface SiteSettings {
   developerLinkNewTab?: boolean;
   developerLinkNofollow?: boolean;
   marqueeText?: string;
+  marqueeEnabled?: boolean;
+  marqueeSpeed?: string;
   maintenanceMode?: boolean;
   announcementText?: string;
   announcementEnabled?: boolean;
+  announcementType?: string;
+  announcementBgColor?: string;
+  announcementTextColor?: string;
+  announcementLink?: string;
+  announcementImage?: string;
+  announcementPosition?: string;
+  announcementStartDate?: string;
+  announcementEndDate?: string;
 }
 
 export interface User {

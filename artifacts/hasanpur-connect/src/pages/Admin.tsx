@@ -2,11 +2,12 @@ import { useState } from "react";
 import { useLocation, Link } from "wouter";
 import {
   useListBusinesses, useUpdateBusinessStatus, useDeleteBusiness,
-  useListCategories, useCreateCategory, useDeleteCategory,
+  useListCategories, useCreateCategory, useUpdateCategory, useDeleteCategory,
   useListReviews, useUpdateReviewStatus, useDeleteReview,
   useListBlogPosts, useCreateBlogPost, useUpdateBlogPost, useDeleteBlogPost,
   useGetAnalyticsSummary, useListEnquiries, useListWebDevEnquiries,
-  useListUsers, useUpdateUserRole, useGetSettings, useUpdateSettings
+  useListUsers, useUpdateUserRole, useGetSettings, useUpdateSettings,
+  useListAllPopups, useCreatePopup, useUpdatePopup, useDeletePopup
 } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
 import Layout from "@/components/layout/Layout";
@@ -26,7 +27,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import {
   Building2, Users, Star, BookOpen, Settings, LogOut, CheckCircle, XCircle,
   Trash2, Plus, Eye, TrendingUp, MessageSquare, Globe, Crown, ShieldCheck,
-  Inbox, BarChart3, FileText, Clock, Check, X, MapPin
+  Inbox, BarChart3, FileText, Clock, Check, X, MapPin, Bookmark, Megaphone,
+  Zap, Layers, Edit2
 } from "lucide-react";
 
 export default function Admin() {
@@ -108,7 +110,8 @@ export default function Admin() {
               <TabsTrigger value="reviews" className="text-xs px-3"><Star className="w-3 h-3 mr-1" />Reviews</TabsTrigger>
               <TabsTrigger value="enquiries" className="text-xs px-3"><Inbox className="w-3 h-3 mr-1" />Enquiries</TabsTrigger>
               <TabsTrigger value="blog" className="text-xs px-3"><BookOpen className="w-3 h-3 mr-1" />Blog</TabsTrigger>
-              <TabsTrigger value="categories" className="text-xs px-3">Categories</TabsTrigger>
+              <TabsTrigger value="categories" className="text-xs px-3"><Layers className="w-3 h-3 mr-1" />Categories</TabsTrigger>
+              <TabsTrigger value="popups" className="text-xs px-3"><Megaphone className="w-3 h-3 mr-1" />Popups</TabsTrigger>
               <TabsTrigger value="webdev" className="text-xs px-3"><Globe className="w-3 h-3 mr-1" />Web Dev</TabsTrigger>
               <TabsTrigger value="users" className="text-xs px-3"><Users className="w-3 h-3 mr-1" />Users</TabsTrigger>
               <TabsTrigger value="analytics" className="text-xs px-3"><BarChart3 className="w-3 h-3 mr-1" />Analytics</TabsTrigger>
@@ -121,6 +124,7 @@ export default function Admin() {
           <TabsContent value="enquiries"><EnquiriesTab /></TabsContent>
           <TabsContent value="blog"><BlogTab /></TabsContent>
           <TabsContent value="categories"><CategoriesTab /></TabsContent>
+          <TabsContent value="popups"><PopupsTab /></TabsContent>
           <TabsContent value="webdev"><WebDevTab /></TabsContent>
           <TabsContent value="users"><UsersTab /></TabsContent>
           <TabsContent value="analytics"><AnalyticsTab /></TabsContent>
@@ -250,6 +254,15 @@ function BusinessesTab() {
                   <Button size="sm" variant="outline" className={`h-7 text-xs px-2.5 ${b.isVerified ? "border-blue-400 text-blue-600" : ""}`} onClick={() => handleToggleVerified(b.id, b.isVerified)}>
                     <ShieldCheck className="w-3 h-3 mr-1" />{b.isVerified ? "Unverify" : "Verify"}
                   </Button>
+                  <Button size="sm" variant="outline" className={`h-7 text-xs px-2.5 ${(b as any).isFeatured ? "border-purple-400 text-purple-600" : ""}`} onClick={async () => {
+                    try {
+                      await updateStatus.mutateAsync({ id: b.id, data: { status: b.status || "approved", isFeatured: !(b as any).isFeatured } });
+                      toast({ title: (b as any).isFeatured ? "Removed from featured" : "Marked as Featured" });
+                      refetch();
+                    } catch { toast({ title: "Failed", variant: "destructive" }); }
+                  }}>
+                    <Bookmark className="w-3 h-3 mr-1" />{(b as any).isFeatured ? "Unfeature" : "Feature"}
+                  </Button>
                   <Button size="sm" variant="ghost" className="h-7 w-7 p-0 text-destructive hover:bg-destructive/10" onClick={() => handleDelete(b.id, b.name)}>
                     <Trash2 className="w-3.5 h-3.5" />
                   </Button>
@@ -267,6 +280,7 @@ function CategoriesTab() {
   const { toast } = useToast();
   const { data: categories, refetch } = useListCategories();
   const createCategory = useCreateCategory();
+  const updateCategory = useUpdateCategory();
   const deleteCategory = useDeleteCategory();
   const [form, setForm] = useState({ name: "", slug: "", description: "", icon: "Building" });
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -280,6 +294,14 @@ function CategoriesTab() {
       setDialogOpen(false);
       refetch();
     } catch { toast({ title: "Failed to create", variant: "destructive" }); }
+  };
+
+  const handleToggleFeatured = async (id: number, current: boolean) => {
+    try {
+      await updateCategory.mutateAsync({ id, data: { isFeatured: !current } as any });
+      toast({ title: current ? "Removed from featured" : "Marked as Featured" });
+      refetch();
+    } catch { toast({ title: "Failed", variant: "destructive" }); }
   };
 
   const handleDelete = async (id: number, name: string) => {
@@ -327,19 +349,225 @@ function CategoriesTab() {
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
         {categories?.map(cat => (
-          <Card key={cat.id} className="border-0 shadow-sm">
-            <CardContent className="p-4 flex items-center justify-between">
-              <div>
-                <p className="font-semibold text-sm">{cat.name}</p>
-                <p className="text-xs text-muted-foreground">{cat.businessCount} businesses • /{cat.slug}</p>
+          <Card key={cat.id} className={`border-0 shadow-sm ${(cat as any).isFeatured ? "ring-2 ring-purple-400/40" : ""}`}>
+            <CardContent className="p-4">
+              <div className="flex items-start justify-between gap-2 mb-2">
+                <div>
+                  <div className="flex items-center gap-1.5 mb-0.5">
+                    <p className="font-semibold text-sm">{cat.name}</p>
+                    {(cat as any).isFeatured && <span className="text-xs text-purple-600 font-medium">★ Featured</span>}
+                  </div>
+                  <p className="text-xs text-muted-foreground">{cat.businessCount} businesses • /{cat.slug}</p>
+                </div>
               </div>
-              <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive hover:bg-destructive/10" onClick={() => handleDelete(cat.id, cat.name)}>
-                <Trash2 className="w-3.5 h-3.5" />
-              </Button>
+              <div className="flex gap-1.5">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className={`h-7 text-xs flex-1 ${(cat as any).isFeatured ? "border-purple-400 text-purple-600" : ""}`}
+                  onClick={() => handleToggleFeatured(cat.id, !!(cat as any).isFeatured)}
+                >
+                  <Bookmark className="w-3 h-3 mr-1" />{(cat as any).isFeatured ? "Unfeature" : "Feature"}
+                </Button>
+                <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive hover:bg-destructive/10" onClick={() => handleDelete(cat.id, cat.name)}>
+                  <Trash2 className="w-3.5 h-3.5" />
+                </Button>
+              </div>
             </CardContent>
           </Card>
         ))}
       </div>
+    </div>
+  );
+}
+
+function PopupsTab() {
+  const { toast } = useToast();
+  const { data: popups, refetch } = useListAllPopups();
+  const createPopup = useCreatePopup();
+  const updatePopup = useUpdatePopup();
+  const deletePopup = useDeletePopup();
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
+
+  const emptyForm = { title: "", description: "", type: "promotional", imageUrl: "", buttonText: "", buttonUrl: "", bgColor: "#ffffff", isEnabled: true, scheduleStart: "", scheduleEnd: "" };
+  const [form, setForm] = useState<typeof emptyForm>(emptyForm);
+
+  const setF = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setForm(p => ({ ...p, [k]: e.target.value }));
+
+  const openEdit = (p: any) => {
+    setEditingId(p.id);
+    setForm({
+      title: p.title || "",
+      description: p.description || "",
+      type: p.type || "promotional",
+      imageUrl: p.imageUrl || "",
+      buttonText: p.buttonText || "",
+      buttonUrl: p.buttonUrl || "",
+      bgColor: p.bgColor || "#ffffff",
+      isEnabled: !!p.isEnabled,
+      scheduleStart: p.scheduleStart || "",
+      scheduleEnd: p.scheduleEnd || "",
+    });
+    setDialogOpen(true);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const payload = {
+      ...form,
+      scheduleStart: form.scheduleStart || null,
+      scheduleEnd: form.scheduleEnd || null,
+    };
+    try {
+      if (editingId) {
+        await updatePopup.mutateAsync({ id: editingId, data: payload as any });
+        toast({ title: "Popup updated!" });
+      } else {
+        await createPopup.mutateAsync({ data: payload as any });
+        toast({ title: "Popup created!" });
+      }
+      setForm(emptyForm);
+      setEditingId(null);
+      setDialogOpen(false);
+      refetch();
+    } catch { toast({ title: "Failed", variant: "destructive" }); }
+  };
+
+  const handleDelete = async (id: number, title: string) => {
+    if (!confirm(`Delete popup "${title}"?`)) return;
+    try {
+      await deletePopup.mutateAsync({ id });
+      toast({ title: "Popup deleted" });
+      refetch();
+    } catch { toast({ title: "Failed to delete", variant: "destructive" }); }
+  };
+
+  const handleToggle = async (p: any) => {
+    try {
+      await updatePopup.mutateAsync({ id: p.id, data: { ...p, isEnabled: !p.isEnabled } });
+      toast({ title: p.isEnabled ? "Popup disabled" : "Popup enabled" });
+      refetch();
+    } catch { toast({ title: "Failed", variant: "destructive" }); }
+  };
+
+  const typeOptions = ["promotional", "offer", "business_registration", "webdev", "announcement"];
+
+  return (
+    <div className="space-y-4">
+      <div className="flex justify-between items-center">
+        <div>
+          <p className="text-sm font-medium">Popup Management</p>
+          <p className="text-xs text-muted-foreground">Create and manage promotional popups shown to visitors</p>
+        </div>
+        <Dialog open={dialogOpen} onOpenChange={open => { setDialogOpen(open); if (!open) { setEditingId(null); setForm(emptyForm); } }}>
+          <DialogTrigger asChild>
+            <Button size="sm" className="h-8"><Plus className="w-3.5 h-3.5 mr-1.5" />New Popup</Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+            <DialogHeader><DialogTitle>{editingId ? "Edit Popup" : "Create Popup"}</DialogTitle></DialogHeader>
+            <form onSubmit={handleSubmit} className="space-y-3 mt-2">
+              <div>
+                <Label className="text-xs">Title *</Label>
+                <Input className="mt-1 h-8" value={form.title} onChange={setF("title")} required placeholder="e.g. Special Offer This Week!" />
+              </div>
+              <div>
+                <Label className="text-xs">Description</Label>
+                <Textarea className="mt-1 text-sm" rows={3} value={form.description} onChange={setF("description")} placeholder="Brief description of the offer or announcement..." />
+              </div>
+              <div>
+                <Label className="text-xs">Type</Label>
+                <Select value={form.type} onValueChange={v => setForm(p => ({ ...p, type: v }))}>
+                  <SelectTrigger className="mt-1 h-8 text-sm"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {typeOptions.map(t => <SelectItem key={t} value={t} className="capitalize">{t.replace(/_/g, " ")}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label className="text-xs">Image URL</Label>
+                <Input className="mt-1 h-8" value={form.imageUrl} onChange={setF("imageUrl")} placeholder="https://..." />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label className="text-xs">Button Text</Label><Input className="mt-1 h-8" value={form.buttonText} onChange={setF("buttonText")} placeholder="Learn More" /></div>
+                <div><Label className="text-xs">Button URL</Label><Input className="mt-1 h-8" value={form.buttonUrl} onChange={setF("buttonUrl")} placeholder="https://..." /></div>
+              </div>
+              <div>
+                <Label className="text-xs">Background Color</Label>
+                <div className="flex items-center gap-2 mt-1">
+                  <input type="color" value={form.bgColor} onChange={e => setForm(p => ({ ...p, bgColor: e.target.value }))} className="h-8 w-12 rounded border cursor-pointer" />
+                  <Input className="h-8 flex-1 text-sm" value={form.bgColor} onChange={setF("bgColor")} />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label className="text-xs">Schedule Start</Label><Input className="mt-1 h-8" type="datetime-local" value={form.scheduleStart} onChange={setF("scheduleStart")} /></div>
+                <div><Label className="text-xs">Schedule End</Label><Input className="mt-1 h-8" type="datetime-local" value={form.scheduleEnd} onChange={setF("scheduleEnd")} /></div>
+              </div>
+              <div className="flex items-center gap-3 py-1">
+                <Switch checked={form.isEnabled} onCheckedChange={v => setForm(p => ({ ...p, isEnabled: v }))} />
+                <Label className="text-sm">Enable this popup</Label>
+              </div>
+              <Button type="submit" className="w-full" disabled={createPopup.isPending || updatePopup.isPending}>
+                {createPopup.isPending || updatePopup.isPending ? "Saving..." : editingId ? "Update Popup" : "Create Popup"}
+              </Button>
+            </form>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {!popups?.length ? (
+        <div className="text-center py-12 text-muted-foreground">
+          <Megaphone className="w-10 h-10 mx-auto mb-3 opacity-20" />
+          <p className="text-sm">No popups created yet</p>
+          <p className="text-xs mt-1">Create a popup to show visitors promotions, offers, or announcements</p>
+        </div>
+      ) : (
+        <div className="space-y-2">
+          {popups.map((p: any) => (
+            <Card key={p.id} className="border-0 shadow-sm">
+              <CardContent className="p-4">
+                <div className="flex items-start gap-3">
+                  {p.imageUrl && (
+                    <img src={p.imageUrl} alt={p.title} className="w-14 h-14 rounded-lg object-cover shrink-0 border" />
+                  )}
+                  {!p.imageUrl && (
+                    <div className="w-14 h-14 rounded-lg shrink-0 border flex items-center justify-center" style={{ backgroundColor: p.bgColor || "#f0f0f0" }}>
+                      <Megaphone className="w-6 h-6 text-muted-foreground" />
+                    </div>
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1 flex-wrap">
+                      <span className="font-semibold text-sm">{p.title}</span>
+                      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${p.isEnabled ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-500"}`}>
+                        {p.isEnabled ? "Active" : "Disabled"}
+                      </span>
+                      <span className="px-2 py-0.5 bg-blue-50 text-blue-600 rounded-full text-xs capitalize">{p.type?.replace(/_/g, " ")}</span>
+                    </div>
+                    {p.description && <p className="text-xs text-muted-foreground line-clamp-1">{p.description}</p>}
+                    {(p.scheduleStart || p.scheduleEnd) && (
+                      <p className="text-xs text-muted-foreground mt-1">
+                        <Clock className="w-3 h-3 inline mr-1" />
+                        {p.scheduleStart && `From ${new Date(p.scheduleStart).toLocaleDateString("en-IN")}`}
+                        {p.scheduleEnd && ` to ${new Date(p.scheduleEnd).toLocaleDateString("en-IN")}`}
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <Switch checked={!!p.isEnabled} onCheckedChange={() => handleToggle(p)} />
+                    <Button size="sm" variant="outline" className="h-7 w-7 p-0" onClick={() => openEdit(p)}>
+                      <Edit2 className="w-3.5 h-3.5" />
+                    </Button>
+                    <Button size="sm" variant="ghost" className="h-7 w-7 p-0 text-destructive hover:bg-destructive/10" onClick={() => handleDelete(p.id, p.title)}>
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -775,10 +1003,78 @@ function SettingsTab() {
       </Card>
 
       <Card className="border-0 shadow-sm">
-        <CardHeader className="pb-3"><CardTitle className="text-sm">Announcement Banner</CardTitle></CardHeader>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-sm flex items-center gap-2"><Megaphone className="w-4 h-4" /> Announcement Banner</CardTitle>
+        </CardHeader>
         <CardContent className="space-y-3">
           <Toggle label="Show Announcement Banner" k="announcementEnabled" hint="Displays a bar at the top of every page" />
+          <div>
+            <Label className="text-xs">Type</Label>
+            <Select value={String(val("announcementType") || "text")} onValueChange={v => setVal("announcementType", v)}>
+              <SelectTrigger className="mt-1 h-8 text-sm"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="text">Text</SelectItem>
+                <SelectItem value="image">Image</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
           <Field label="Announcement Text" k="announcementText" placeholder="e.g. New businesses added! Browse now." />
+          <Field label="Image URL (for image type)" k="announcementImage" placeholder="https://example.com/banner.png" />
+          <Field label="Link URL (optional)" k="announcementLink" placeholder="https://hasanpurconnect.com/..." />
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label className="text-xs">Background Color</Label>
+              <div className="flex items-center gap-2 mt-1">
+                <input type="color" value={String(val("announcementBgColor") || "#1e40af")} onChange={e => setVal("announcementBgColor", e.target.value)} className="h-8 w-10 rounded border cursor-pointer" />
+                <Input className="h-8 text-sm flex-1" value={String(val("announcementBgColor") || "#1e40af")} onChange={e => setVal("announcementBgColor", e.target.value)} />
+              </div>
+            </div>
+            <div>
+              <Label className="text-xs">Text Color</Label>
+              <div className="flex items-center gap-2 mt-1">
+                <input type="color" value={String(val("announcementTextColor") || "#ffffff")} onChange={e => setVal("announcementTextColor", e.target.value)} className="h-8 w-10 rounded border cursor-pointer" />
+                <Input className="h-8 text-sm flex-1" value={String(val("announcementTextColor") || "#ffffff")} onChange={e => setVal("announcementTextColor", e.target.value)} />
+              </div>
+            </div>
+          </div>
+          <div>
+            <Label className="text-xs">Position</Label>
+            <Select value={String(val("announcementPosition") || "top")} onValueChange={v => setVal("announcementPosition", v)}>
+              <SelectTrigger className="mt-1 h-8 text-sm"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="top">Top (above header)</SelectItem>
+                <SelectItem value="bottom">Bottom (fixed footer)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Start Date (optional)" k="announcementStartDate" type="datetime-local" />
+            <Field label="End Date (optional)" k="announcementEndDate" type="datetime-local" />
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card className="border-0 shadow-sm">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-sm flex items-center gap-2"><Zap className="w-4 h-4" /> Marquee / Ticker</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <Toggle label="Enable Marquee Ticker" k="marqueeEnabled" hint="Scrolling text bar shown below the header" />
+          <div>
+            <Label className="text-xs">Marquee Text</Label>
+            <Textarea className="mt-1 text-sm" value={String(val("marqueeText"))} onChange={e => setVal("marqueeText", e.target.value)} rows={2} placeholder="e.g. Welcome to Hasanpur Connect! Browse 200+ local businesses." />
+          </div>
+          <div>
+            <Label className="text-xs">Scroll Speed</Label>
+            <Select value={String(val("marqueeSpeed") || "normal")} onValueChange={v => setVal("marqueeSpeed", v)}>
+              <SelectTrigger className="mt-1 h-8 text-sm"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="slow">Slow</SelectItem>
+                <SelectItem value="normal">Normal</SelectItem>
+                <SelectItem value="fast">Fast</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </CardContent>
       </Card>
 

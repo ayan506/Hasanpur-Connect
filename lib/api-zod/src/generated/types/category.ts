@@ -14,5 +14,7 @@ export interface Category {
   /** @nullable */
   description?: string | null;
   businessCount: number;
+  isFeatured?: boolean;
+  sortOrder?: number;
   createdAt?: string;
 }

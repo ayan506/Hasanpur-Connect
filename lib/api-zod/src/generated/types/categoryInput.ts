@@ -10,4 +10,6 @@ export interface CategoryInput {
   name: string;
   icon: string;
   description?: string;
+  isFeatured?: boolean;
+  sortOrder?: number;
 }

@@ -37,6 +37,8 @@ export * from './listBusinessesParams';
 export * from './listEnquiriesParams';
 export * from './listProductsParams';
 export * from './listReviewsParams';
+export * from './popup';
+export * from './popupInput';
 export * from './product';
 export * from './productInput';
 export * from './review';

@@ -1,12 +1,11 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { siteSettingsTable } from "@workspace/db";
-import { eq } from "drizzle-orm";
 import { UpdateSettingsBody } from "@workspace/api-zod";
 
 const router = Router();
 
-const DEFAULT_SETTINGS = {
+const DEFAULT_SETTINGS: Record<string, string> = {
   siteName: "Hasanpur Connect",
   siteTagline: "Your Local Business Directory",
   contactPhone: "+91 00000 00000",
@@ -28,9 +27,19 @@ const DEFAULT_SETTINGS = {
   developerLinkNewTab: "true",
   developerLinkNofollow: "true",
   marqueeText: "Welcome to Hasanpur Connect - Your trusted local business directory!",
+  marqueeEnabled: "false",
+  marqueeSpeed: "normal",
   maintenanceMode: "false",
   announcementText: "",
   announcementEnabled: "false",
+  announcementType: "text",
+  announcementBgColor: "#1e40af",
+  announcementTextColor: "#ffffff",
+  announcementLink: "",
+  announcementImage: "",
+  announcementPosition: "top",
+  announcementStartDate: "",
+  announcementEndDate: "",
 };
 
 async function getAll(): Promise<Record<string, string>> {
@@ -65,9 +74,19 @@ function toResponse(map: Record<string, string>) {
     developerLinkNewTab: map.developerLinkNewTab === "true",
     developerLinkNofollow: map.developerLinkNofollow === "true",
     marqueeText: map.marqueeText,
+    marqueeEnabled: map.marqueeEnabled === "true",
+    marqueeSpeed: map.marqueeSpeed,
     maintenanceMode: map.maintenanceMode === "true",
     announcementText: map.announcementText,
     announcementEnabled: map.announcementEnabled === "true",
+    announcementType: map.announcementType,
+    announcementBgColor: map.announcementBgColor,
+    announcementTextColor: map.announcementTextColor,
+    announcementLink: map.announcementLink,
+    announcementImage: map.announcementImage,
+    announcementPosition: map.announcementPosition,
+    announcementStartDate: map.announcementStartDate,
+    announcementEndDate: map.announcementEndDate,
   };
 }
 

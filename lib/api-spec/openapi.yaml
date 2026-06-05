@@ -18,6 +18,7 @@ tags:
   - name: settings
   - name: webdev
   - name: search
+  - name: popups
 
 paths:
   /healthz:
@@ -741,6 +742,92 @@ paths:
               schema:
                 $ref: "#/components/schemas/User"
 
+  # ── Popups ──────────────────────────────────────────────
+  /popups:
+    get:
+      operationId: listActivePopups
+      tags: [popups]
+      summary: List active popups (public)
+      responses:
+        "200":
+          description: Active popups
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Popup"
+    post:
+      operationId: createPopup
+      tags: [popups]
+      summary: Create popup (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PopupInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Popup"
+
+  /popups/all:
+    get:
+      operationId: listAllPopups
+      tags: [popups]
+      summary: List all popups (admin)
+      responses:
+        "200":
+          description: All popups
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Popup"
+
+  /popups/{id}:
+    put:
+      operationId: updatePopup
+      tags: [popups]
+      summary: Update popup (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PopupInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Popup"
+    delete:
+      operationId: deletePopup
+      tags: [popups]
+      summary: Delete popup (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
 components:
   schemas:
     HealthStatus:
@@ -750,18 +837,53 @@ components:
           type: string
       required: [status]
 
+    # ── Popup ──
+    Popup:
+      type: object
+      required: [id, title, type, isEnabled, createdAt]
+      properties:
+        id:            { type: integer }
+        title:         { type: string }
+        description:   { type: ["string", "null"] }
+        type:          { type: string }
+        imageUrl:      { type: ["string", "null"] }
+        buttonText:    { type: ["string", "null"] }
+        buttonUrl:     { type: ["string", "null"] }
+        bgColor:       { type: ["string", "null"] }
+        isEnabled:     { type: boolean }
+        scheduleStart: { type: ["string", "null"] }
+        scheduleEnd:   { type: ["string", "null"] }
+        createdAt:     { type: string }
+
+    PopupInput:
+      type: object
+      required: [title, type]
+      properties:
+        title:         { type: string }
+        description:   { type: string }
+        type:          { type: string }
+        imageUrl:      { type: string }
+        buttonText:    { type: string }
+        buttonUrl:     { type: string }
+        bgColor:       { type: string }
+        isEnabled:     { type: boolean }
+        scheduleStart: { type: string }
+        scheduleEnd:   { type: string }
+
     # ── Category ──
     Category:
       type: object
       required: [id, name, slug, icon, businessCount]
       properties:
-        id:         { type: integer }
-        name:       { type: string }
-        slug:       { type: string }
-        icon:       { type: string }
-        description: { type: ["string", "null"] }
+        id:           { type: integer }
+        name:         { type: string }
+        slug:         { type: string }
+        icon:         { type: string }
+        description:  { type: ["string", "null"] }
         businessCount: { type: integer }
-        createdAt:  { type: string }
+        isFeatured:   { type: boolean }
+        sortOrder:    { type: integer }
+        createdAt:    { type: string }
 
     CategoryInput:
       type: object
@@ -770,53 +892,68 @@ components:
         name:        { type: string }
         icon:        { type: string }
         description: { type: string }
+        isFeatured:  { type: boolean }
+        sortOrder:   { type: integer }
 
     # ── Business ──
     Business:
       type: object
-      required: [id, name, slug, categoryId, categoryName, status, isPremium, isVerified, createdAt]
+      required: [id, name, slug, categoryId, categoryName, status, isPremium, isVerified, isFeatured, createdAt]
       properties:
-        id:           { type: integer }
-        name:         { type: string }
-        slug:         { type: string }
-        categoryId:   { type: integer }
-        categoryName: { type: string }
-        description:  { type: ["string", "null"] }
-        address:      { type: ["string", "null"] }
-        phone:        { type: ["string", "null"] }
-        whatsapp:     { type: ["string", "null"] }
-        email:        { type: ["string", "null"] }
-        website:      { type: ["string", "null"] }
-        logo:         { type: ["string", "null"] }
-        coverImage:   { type: ["string", "null"] }
-        status:       { type: string }
-        isPremium:    { type: boolean }
-        isVerified:   { type: boolean }
-        averageRating: { type: ["number", "null"] }
-        reviewCount:  { type: integer }
-        viewCount:    { type: integer }
-        createdAt:    { type: string }
+        id:             { type: integer }
+        name:           { type: string }
+        slug:           { type: string }
+        categoryId:     { type: integer }
+        categoryName:   { type: string }
+        description:    { type: ["string", "null"] }
+        address:        { type: ["string", "null"] }
+        landmark:       { type: ["string", "null"] }
+        pinCode:        { type: ["string", "null"] }
+        phone:          { type: ["string", "null"] }
+        alternatePhone: { type: ["string", "null"] }
+        whatsapp:       { type: ["string", "null"] }
+        email:          { type: ["string", "null"] }
+        website:        { type: ["string", "null"] }
+        logo:           { type: ["string", "null"] }
+        coverImage:     { type: ["string", "null"] }
+        status:         { type: string }
+        isPremium:      { type: boolean }
+        isVerified:     { type: boolean }
+        isFeatured:     { type: boolean }
+        establishmentYear: { type: ["string", "null"] }
+        averageRating:  { type: ["number", "null"] }
+        reviewCount:    { type: integer }
+        viewCount:      { type: integer }
+        createdAt:      { type: string }
 
     BusinessDetail:
       type: object
-      required: [id, name, slug, categoryId, categoryName, status, isPremium, isVerified, createdAt]
+      required: [id, name, slug, categoryId, categoryName, status, isPremium, isVerified, isFeatured, createdAt]
       properties:
-        id:           { type: integer }
-        name:         { type: string }
-        slug:         { type: string }
-        categoryId:   { type: integer }
-        categoryName: { type: string }
-        description:  { type: ["string", "null"] }
-        address:      { type: ["string", "null"] }
-        phone:        { type: ["string", "null"] }
-        whatsapp:     { type: ["string", "null"] }
-        email:        { type: ["string", "null"] }
-        website:      { type: ["string", "null"] }
-        mapEmbed:     { type: ["string", "null"] }
-        socialLinks:  { type: ["object", "null"] }
-        businessHours: { type: ["object", "null"] }
-        logo:         { type: ["string", "null"] }
-        coverImage:   { type: ["string", "null"] }
+        id:             { type: integer }
+        name:           { type: string }
+        slug:           { type: string }
+        categoryId:     { type: integer }
+        categoryName:   { type: string }
+        description:    { type: ["string", "null"] }
+        address:        { type: ["string", "null"] }
+        landmark:       { type: ["string", "null"] }
+        pinCode:        { type: ["string", "null"] }
+        latitude:       { type: ["number", "null"] }
+        longitude:      { type: ["number", "null"] }
+        phone:          { type: ["string", "null"] }
+        alternatePhone: { type: ["string", "null"] }
+        whatsapp:       { type: ["string", "null"] }
+        email:          { type: ["string", "null"] }
+        website:        { type: ["string", "null"] }
+        mapEmbed:       { type: ["string", "null"] }
+        socialLinks:    { type: ["object", "null"] }
+        businessHours:  { type: ["object", "null"] }
+        logo:           { type: ["string", "null"] }
+        coverImage:     { type: ["string", "null"] }
+        ownerName:      { type: ["string", "null"] }
+        ownerPhone:     { type: ["string", "null"] }
+        ownerEmail:     { type: ["string", "null"] }
         gallery:
           type: array
           items:
@@ -829,12 +966,16 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/FAQ"
-        status:       { type: string }
-        isPremium:    { type: boolean }
-        isVerified:   { type: boolean }
-        averageRating: { type: ["number", "null"] }
-        reviewCount:  { type: integer }
-        viewCount:    { type: integer }
+        status:         { type: string }
+        isPremium:      { type: boolean }
+        isVerified:     { type: boolean }
+        isFeatured:     { type: boolean }
+        establishmentYear: { type: ["string", "null"] }
+        gstNumber:      { type: ["string", "null"] }
+        panNumber:      { type: ["string", "null"] }
+        averageRating:  { type: ["number", "null"] }
+        reviewCount:    { type: integer }
+        viewCount:      { type: integer }
         products:
           type: array
           items:
@@ -843,7 +984,7 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Review"
-        createdAt:    { type: string }
+        createdAt:      { type: string }
 
     FAQ:
       type: object
@@ -893,19 +1034,30 @@ components:
       type: object
       required: [name, categoryId]
       properties:
-        name:          { type: string }
-        categoryId:    { type: integer }
-        description:   { type: string }
-        address:       { type: string }
-        phone:         { type: string }
-        whatsapp:      { type: string }
-        email:         { type: string }
-        website:       { type: string }
-        mapEmbed:      { type: string }
-        socialLinks:   { type: object }
-        businessHours: { type: object }
-        logo:          { type: string }
-        coverImage:    { type: string }
+        name:             { type: string }
+        categoryId:       { type: integer }
+        description:      { type: string }
+        address:          { type: string }
+        landmark:         { type: string }
+        pinCode:          { type: string }
+        latitude:         { type: number }
+        longitude:        { type: number }
+        phone:            { type: string }
+        alternatePhone:   { type: string }
+        whatsapp:         { type: string }
+        email:            { type: string }
+        website:          { type: string }
+        mapEmbed:         { type: string }
+        socialLinks:      { type: object }
+        businessHours:    { type: object }
+        logo:             { type: string }
+        coverImage:       { type: string }
+        ownerName:        { type: string }
+        ownerPhone:       { type: string }
+        ownerEmail:       { type: string }
+        establishmentYear: { type: string }
+        gstNumber:        { type: string }
+        panNumber:        { type: string }
         gallery:
           type: array
           items:
@@ -926,6 +1078,7 @@ components:
         status:     { type: string }
         isPremium:  { type: boolean }
         isVerified: { type: boolean }
+        isFeatured: { type: boolean }
         premiumExpiresAt: { type: ["string", "null"] }
 
     # ── Product ──
@@ -1184,10 +1337,20 @@ components:
         developerUrl:         { type: string }
         developerLinkNewTab:  { type: boolean }
         developerLinkNofollow: { type: boolean }
-        marqueeText:          { type: string }
-        maintenanceMode:      { type: boolean }
-        announcementText:     { type: string }
-        announcementEnabled:  { type: boolean }
+        marqueeText:             { type: string }
+        marqueeEnabled:          { type: boolean }
+        marqueeSpeed:            { type: string }
+        maintenanceMode:         { type: boolean }
+        announcementText:        { type: string }
+        announcementEnabled:     { type: boolean }
+        announcementType:        { type: string }
+        announcementBgColor:     { type: string }
+        announcementTextColor:   { type: string }
+        announcementLink:        { type: string }
+        announcementImage:       { type: string }
+        announcementPosition:    { type: string }
+        announcementStartDate:   { type: string }
+        announcementEndDate:     { type: string }
 
     # ── User ──
     User:

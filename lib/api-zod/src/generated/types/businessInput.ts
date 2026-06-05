@@ -14,7 +14,12 @@ export interface BusinessInput {
   categoryId: number;
   description?: string;
   address?: string;
+  landmark?: string;
+  pinCode?: string;
+  latitude?: number;
+  longitude?: number;
   phone?: string;
+  alternatePhone?: string;
   whatsapp?: string;
   email?: string;
   website?: string;
@@ -23,6 +28,12 @@ export interface BusinessInput {
   businessHours?: BusinessInputBusinessHours;
   logo?: string;
   coverImage?: string;
+  ownerName?: string;
+  ownerPhone?: string;
+  ownerEmail?: string;
+  establishmentYear?: string;
+  gstNumber?: string;
+  panNumber?: string;
   gallery?: string[];
   services?: string[];
   faqs?: Faq[];

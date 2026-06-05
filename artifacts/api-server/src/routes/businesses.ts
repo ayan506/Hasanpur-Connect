@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { businessesTable, categoriesTable, reviewsTable, productsTable } from "@workspace/db";
-import { eq, sql, and, ilike, or, desc, asc } from "drizzle-orm";
+import { eq, sql, and, ilike, or, desc } from "drizzle-orm";
 import {
   CreateBusinessBody,
   UpdateBusinessBody,
@@ -25,9 +25,11 @@ async function enrichBusiness(b: typeof businessesTable.$inferSelect, catName?: 
   const avgRating = reviews.length ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : null;
   return {
     id: b.id, name: b.name, slug: b.slug, categoryId: b.categoryId, categoryName: cat,
-    description: b.description, address: b.address, phone: b.phone, whatsapp: b.whatsapp,
+    description: b.description, address: b.address, landmark: b.landmark, pinCode: b.pinCode,
+    phone: b.phone, alternatePhone: b.alternatePhone, whatsapp: b.whatsapp,
     email: b.email, website: b.website, logo: b.logo, coverImage: b.coverImage,
-    status: b.status, isPremium: b.isPremium, isVerified: b.isVerified,
+    status: b.status, isPremium: b.isPremium, isVerified: b.isVerified, isFeatured: b.isFeatured,
+    establishmentYear: b.establishmentYear,
     averageRating: avgRating, reviewCount: reviews.length, viewCount: b.viewCount,
     createdAt: b.createdAt?.toISOString(),
   };
@@ -35,6 +37,7 @@ async function enrichBusiness(b: typeof businessesTable.$inferSelect, catName?: 
 
 router.get("/featured", async (_req, res) => {
   const approved = eq(businessesTable.status, "approved");
+  const featured = await db.select().from(businessesTable).where(and(approved, eq(businessesTable.isFeatured, true))).limit(8);
   const premium = await db.select().from(businessesTable).where(and(approved, eq(businessesTable.isPremium, true))).limit(8);
   const verified = await db.select().from(businessesTable).where(and(approved, eq(businessesTable.isVerified, true))).limit(8);
   const recent = await db.select().from(businessesTable).where(approved).orderBy(desc(businessesTable.createdAt)).limit(8);
@@ -44,7 +47,7 @@ router.get("/featured", async (_req, res) => {
   const enrich = (list: typeof businessesTable.$inferSelect[]) =>
     Promise.all(list.map((b) => enrichBusiness(b, catMap.get(b.categoryId))));
   return res.json({
-    featured: await enrich(premium.slice(0, 4)),
+    featured: await enrich(featured.length > 0 ? featured : premium.slice(0, 4)),
     premium: await enrich(premium),
     verified: await enrich(verified),
     recent: await enrich(recent),
@@ -70,7 +73,7 @@ router.get("/", async (req, res) => {
   const offset = ((page ?? 1) - 1) * (limit ?? 20);
   const [{ total }] = await db.select({ total: sql<number>`count(*)::int` }).from(businessesTable).where(where);
   const rows = await db.select().from(businessesTable).where(where)
-    .orderBy(desc(businessesTable.isPremium), desc(businessesTable.isVerified), desc(businessesTable.createdAt))
+    .orderBy(desc(businessesTable.isFeatured), desc(businessesTable.isPremium), desc(businessesTable.isVerified), desc(businessesTable.createdAt))
     .limit(limit ?? 20).offset(offset);
   const cats = await db.select().from(categoriesTable);
   const catMap = new Map(cats.map((c) => [c.id, c.name]));
@@ -83,7 +86,6 @@ router.get("/:slug", async (req, res) => {
   if (!p.success) return res.status(400).json({ error: "Invalid" });
   const [b] = await db.select().from(businessesTable).where(eq(businessesTable.slug, p.data.slug));
   if (!b) return res.status(404).json({ error: "Not found" });
-  // increment view count
   await db.update(businessesTable).set({ viewCount: sql`${businessesTable.viewCount} + 1` }).where(eq(businessesTable.id, b.id));
   const [cat] = await db.select().from(categoriesTable).where(eq(categoriesTable.id, b.categoryId));
   const reviews = await db.select().from(reviewsTable).where(and(eq(reviewsTable.businessId, b.id), eq(reviewsTable.status, "approved"))).orderBy(desc(reviewsTable.createdAt));
@@ -91,15 +93,19 @@ router.get("/:slug", async (req, res) => {
   const avgRating = reviews.length ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : null;
   return res.json({
     id: b.id, name: b.name, slug: b.slug, categoryId: b.categoryId, categoryName: cat?.name ?? "",
-    description: b.description, address: b.address, phone: b.phone, whatsapp: b.whatsapp,
+    description: b.description, address: b.address, landmark: b.landmark, pinCode: b.pinCode,
+    latitude: b.latitude, longitude: b.longitude,
+    phone: b.phone, alternatePhone: b.alternatePhone, whatsapp: b.whatsapp,
     email: b.email, website: b.website, mapEmbed: b.mapEmbed,
     socialLinks: b.socialLinksJson ? JSON.parse(b.socialLinksJson) : null,
     businessHours: b.businessHoursJson ? JSON.parse(b.businessHoursJson) : null,
     logo: b.logo, coverImage: b.coverImage,
+    ownerName: b.ownerName, ownerPhone: b.ownerPhone, ownerEmail: b.ownerEmail,
     gallery: b.galleryJson ? JSON.parse(b.galleryJson) : [],
     services: b.servicesJson ? JSON.parse(b.servicesJson) : [],
     faqs: b.faqsJson ? JSON.parse(b.faqsJson) : [],
-    status: b.status, isPremium: b.isPremium, isVerified: b.isVerified,
+    status: b.status, isPremium: b.isPremium, isVerified: b.isVerified, isFeatured: b.isFeatured,
+    establishmentYear: b.establishmentYear, gstNumber: b.gstNumber, panNumber: b.panNumber,
     averageRating: avgRating, reviewCount: reviews.length, viewCount: b.viewCount + 1,
     products: products.map((p) => ({ ...p, createdAt: p.createdAt?.toISOString() })),
     reviews: reviews.map((r) => ({ ...r, businessName: b.name, createdAt: r.createdAt?.toISOString() })),
@@ -110,18 +116,24 @@ router.get("/:slug", async (req, res) => {
 router.post("/", async (req, res) => {
   const parsed = CreateBusinessBody.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "Invalid input", details: parsed.error });
-  const { name, categoryId, description, address, phone, whatsapp, email, website, mapEmbed, socialLinks, businessHours, logo, coverImage, gallery, services, faqs } = parsed.data;
-  let slug = buildBusinessSlug(name);
+  const d = parsed.data;
+  let slug = buildBusinessSlug(d.name);
   const existing = await db.select({ slug: businessesTable.slug }).from(businessesTable).where(ilike(businessesTable.slug, `${slug}%`));
   if (existing.length > 0) slug = `${slug}-${Date.now()}`;
   const [biz] = await db.insert(businessesTable).values({
-    name, slug, categoryId, description, address, phone, whatsapp, email, website,
-    mapEmbed, logo, coverImage,
-    socialLinksJson: socialLinks ? JSON.stringify(socialLinks) : null,
-    businessHoursJson: businessHours ? JSON.stringify(businessHours) : null,
-    galleryJson: gallery ? JSON.stringify(gallery) : null,
-    servicesJson: services ? JSON.stringify(services) : null,
-    faqsJson: faqs ? JSON.stringify(faqs) : null,
+    name: d.name, slug, categoryId: d.categoryId, description: d.description,
+    address: d.address, landmark: d.landmark, pinCode: d.pinCode,
+    latitude: d.latitude, longitude: d.longitude,
+    phone: d.phone, alternatePhone: d.alternatePhone, whatsapp: d.whatsapp,
+    email: d.email, website: d.website, mapEmbed: d.mapEmbed,
+    logo: d.logo, coverImage: d.coverImage,
+    ownerName: d.ownerName, ownerPhone: d.ownerPhone, ownerEmail: d.ownerEmail,
+    establishmentYear: d.establishmentYear, gstNumber: d.gstNumber, panNumber: d.panNumber,
+    socialLinksJson: d.socialLinks ? JSON.stringify(d.socialLinks) : null,
+    businessHoursJson: d.businessHours ? JSON.stringify(d.businessHours) : null,
+    galleryJson: d.gallery ? JSON.stringify(d.gallery) : null,
+    servicesJson: d.services ? JSON.stringify(d.services) : null,
+    faqsJson: d.faqs ? JSON.stringify(d.faqs) : null,
     status: "pending",
   }).returning();
   return res.status(201).json(await enrichBusiness(biz));
@@ -131,24 +143,35 @@ router.put("/:id", async (req, res) => {
   const p = UpdateBusinessParams.safeParse(req.params);
   const body = UpdateBusinessBody.safeParse(req.body);
   if (!p.success || !body.success) return res.status(400).json({ error: "Invalid input" });
-  const { name, categoryId, description, address, phone, whatsapp, email, website, mapEmbed, socialLinks, businessHours, logo, coverImage, gallery, services, faqs } = body.data;
+  const d = body.data;
   const updates: Partial<typeof businessesTable.$inferInsert> = {};
-  if (name) { updates.name = name; updates.slug = buildBusinessSlug(name); }
-  if (categoryId) updates.categoryId = categoryId;
-  if (description !== undefined) updates.description = description;
-  if (address !== undefined) updates.address = address;
-  if (phone !== undefined) updates.phone = phone;
-  if (whatsapp !== undefined) updates.whatsapp = whatsapp;
-  if (email !== undefined) updates.email = email;
-  if (website !== undefined) updates.website = website;
-  if (mapEmbed !== undefined) updates.mapEmbed = mapEmbed;
-  if (logo !== undefined) updates.logo = logo;
-  if (coverImage !== undefined) updates.coverImage = coverImage;
-  if (socialLinks !== undefined) updates.socialLinksJson = JSON.stringify(socialLinks);
-  if (businessHours !== undefined) updates.businessHoursJson = JSON.stringify(businessHours);
-  if (gallery !== undefined) updates.galleryJson = JSON.stringify(gallery);
-  if (services !== undefined) updates.servicesJson = JSON.stringify(services);
-  if (faqs !== undefined) updates.faqsJson = JSON.stringify(faqs);
+  if (d.name) { updates.name = d.name; updates.slug = buildBusinessSlug(d.name); }
+  if (d.categoryId) updates.categoryId = d.categoryId;
+  if (d.description !== undefined) updates.description = d.description;
+  if (d.address !== undefined) updates.address = d.address;
+  if (d.landmark !== undefined) updates.landmark = d.landmark;
+  if (d.pinCode !== undefined) updates.pinCode = d.pinCode;
+  if (d.latitude !== undefined) updates.latitude = d.latitude;
+  if (d.longitude !== undefined) updates.longitude = d.longitude;
+  if (d.phone !== undefined) updates.phone = d.phone;
+  if (d.alternatePhone !== undefined) updates.alternatePhone = d.alternatePhone;
+  if (d.whatsapp !== undefined) updates.whatsapp = d.whatsapp;
+  if (d.email !== undefined) updates.email = d.email;
+  if (d.website !== undefined) updates.website = d.website;
+  if (d.mapEmbed !== undefined) updates.mapEmbed = d.mapEmbed;
+  if (d.logo !== undefined) updates.logo = d.logo;
+  if (d.coverImage !== undefined) updates.coverImage = d.coverImage;
+  if (d.ownerName !== undefined) updates.ownerName = d.ownerName;
+  if (d.ownerPhone !== undefined) updates.ownerPhone = d.ownerPhone;
+  if (d.ownerEmail !== undefined) updates.ownerEmail = d.ownerEmail;
+  if (d.establishmentYear !== undefined) updates.establishmentYear = d.establishmentYear;
+  if (d.gstNumber !== undefined) updates.gstNumber = d.gstNumber;
+  if (d.panNumber !== undefined) updates.panNumber = d.panNumber;
+  if (d.socialLinks !== undefined) updates.socialLinksJson = JSON.stringify(d.socialLinks);
+  if (d.businessHours !== undefined) updates.businessHoursJson = JSON.stringify(d.businessHours);
+  if (d.gallery !== undefined) updates.galleryJson = JSON.stringify(d.gallery);
+  if (d.services !== undefined) updates.servicesJson = JSON.stringify(d.services);
+  if (d.faqs !== undefined) updates.faqsJson = JSON.stringify(d.faqs);
   const [biz] = await db.update(businessesTable).set(updates).where(eq(businessesTable.id, p.data.id)).returning();
   if (!biz) return res.status(404).json({ error: "Not found" });
   return res.json(await enrichBusiness(biz));
@@ -161,6 +184,7 @@ router.patch("/:id/status", async (req, res) => {
   const updates: Partial<typeof businessesTable.$inferInsert> = { status: body.data.status };
   if (body.data.isPremium !== undefined) updates.isPremium = body.data.isPremium;
   if (body.data.isVerified !== undefined) updates.isVerified = body.data.isVerified;
+  if (body.data.isFeatured !== undefined) updates.isFeatured = body.data.isFeatured;
   if (body.data.premiumExpiresAt !== undefined) updates.premiumExpiresAt = body.data.premiumExpiresAt ? new Date(body.data.premiumExpiresAt) : null;
   const [biz] = await db.update(businessesTable).set(updates).where(eq(businessesTable.id, p.data.id)).returning();
   if (!biz) return res.status(404).json({ error: "Not found" });

@@ -10,6 +10,7 @@ export interface BusinessStatusUpdate {
   status: string;
   isPremium?: boolean;
   isVerified?: boolean;
+  isFeatured?: boolean;
   /** @nullable */
   premiumExpiresAt?: string | null;
 }

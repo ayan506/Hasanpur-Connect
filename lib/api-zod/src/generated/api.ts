@@ -26,6 +26,8 @@ export const ListCategoriesResponseItem = zod.object({
   "icon": zod.string(),
   "description": zod.string().nullish(),
   "businessCount": zod.number(),
+  "isFeatured": zod.boolean().optional(),
+  "sortOrder": zod.number().optional(),
   "createdAt": zod.string().optional()
 })
 export const ListCategoriesResponse = zod.array(ListCategoriesResponseItem)
@@ -37,7 +39,9 @@ export const ListCategoriesResponse = zod.array(ListCategoriesResponseItem)
 export const CreateCategoryBody = zod.object({
   "name": zod.string(),
   "icon": zod.string(),
-  "description": zod.string().optional()
+  "description": zod.string().optional(),
+  "isFeatured": zod.boolean().optional(),
+  "sortOrder": zod.number().optional()
 })
 
 
@@ -51,7 +55,9 @@ export const UpdateCategoryParams = zod.object({
 export const UpdateCategoryBody = zod.object({
   "name": zod.string(),
   "icon": zod.string(),
-  "description": zod.string().optional()
+  "description": zod.string().optional(),
+  "isFeatured": zod.boolean().optional(),
+  "sortOrder": zod.number().optional()
 })
 
 export const UpdateCategoryResponse = zod.object({
@@ -61,6 +67,8 @@ export const UpdateCategoryResponse = zod.object({
   "icon": zod.string(),
   "description": zod.string().nullish(),
   "businessCount": zod.number(),
+  "isFeatured": zod.boolean().optional(),
+  "sortOrder": zod.number().optional(),
   "createdAt": zod.string().optional()
 })
 
@@ -95,7 +103,10 @@ export const ListBusinessesResponse = zod.object({
   "categoryName": zod.string(),
   "description": zod.string().nullish(),
   "address": zod.string().nullish(),
+  "landmark": zod.string().nullish(),
+  "pinCode": zod.string().nullish(),
   "phone": zod.string().nullish(),
+  "alternatePhone": zod.string().nullish(),
   "whatsapp": zod.string().nullish(),
   "email": zod.string().nullish(),
   "website": zod.string().nullish(),
@@ -104,6 +115,8 @@ export const ListBusinessesResponse = zod.object({
   "status": zod.string(),
   "isPremium": zod.boolean(),
   "isVerified": zod.boolean(),
+  "isFeatured": zod.boolean(),
+  "establishmentYear": zod.string().nullish(),
   "averageRating": zod.number().nullish(),
   "reviewCount": zod.number().optional(),
   "viewCount": zod.number().optional(),
@@ -123,7 +136,12 @@ export const CreateBusinessBody = zod.object({
   "categoryId": zod.number(),
   "description": zod.string().optional(),
   "address": zod.string().optional(),
+  "landmark": zod.string().optional(),
+  "pinCode": zod.string().optional(),
+  "latitude": zod.number().optional(),
+  "longitude": zod.number().optional(),
   "phone": zod.string().optional(),
+  "alternatePhone": zod.string().optional(),
   "whatsapp": zod.string().optional(),
   "email": zod.string().optional(),
   "website": zod.string().optional(),
@@ -136,6 +154,12 @@ export const CreateBusinessBody = zod.object({
 }).passthrough().optional(),
   "logo": zod.string().optional(),
   "coverImage": zod.string().optional(),
+  "ownerName": zod.string().optional(),
+  "ownerPhone": zod.string().optional(),
+  "ownerEmail": zod.string().optional(),
+  "establishmentYear": zod.string().optional(),
+  "gstNumber": zod.string().optional(),
+  "panNumber": zod.string().optional(),
   "gallery": zod.array(zod.string()).optional(),
   "services": zod.array(zod.string()).optional(),
   "faqs": zod.array(zod.object({
@@ -157,7 +181,10 @@ export const GetFeaturedBusinessesResponse = zod.object({
   "categoryName": zod.string(),
   "description": zod.string().nullish(),
   "address": zod.string().nullish(),
+  "landmark": zod.string().nullish(),
+  "pinCode": zod.string().nullish(),
   "phone": zod.string().nullish(),
+  "alternatePhone": zod.string().nullish(),
   "whatsapp": zod.string().nullish(),
   "email": zod.string().nullish(),
   "website": zod.string().nullish(),
@@ -166,6 +193,8 @@ export const GetFeaturedBusinessesResponse = zod.object({
   "status": zod.string(),
   "isPremium": zod.boolean(),
   "isVerified": zod.boolean(),
+  "isFeatured": zod.boolean(),
+  "establishmentYear": zod.string().nullish(),
   "averageRating": zod.number().nullish(),
   "reviewCount": zod.number().optional(),
   "viewCount": zod.number().optional(),
@@ -179,7 +208,10 @@ export const GetFeaturedBusinessesResponse = zod.object({
   "categoryName": zod.string(),
   "description": zod.string().nullish(),
   "address": zod.string().nullish(),
+  "landmark": zod.string().nullish(),
+  "pinCode": zod.string().nullish(),
   "phone": zod.string().nullish(),
+  "alternatePhone": zod.string().nullish(),
   "whatsapp": zod.string().nullish(),
   "email": zod.string().nullish(),
   "website": zod.string().nullish(),
@@ -188,6 +220,8 @@ export const GetFeaturedBusinessesResponse = zod.object({
   "status": zod.string(),
   "isPremium": zod.boolean(),
   "isVerified": zod.boolean(),
+  "isFeatured": zod.boolean(),
+  "establishmentYear": zod.string().nullish(),
   "averageRating": zod.number().nullish(),
   "reviewCount": zod.number().optional(),
   "viewCount": zod.number().optional(),
@@ -201,7 +235,10 @@ export const GetFeaturedBusinessesResponse = zod.object({
   "categoryName": zod.string(),
   "description": zod.string().nullish(),
   "address": zod.string().nullish(),
+  "landmark": zod.string().nullish(),
+  "pinCode": zod.string().nullish(),
   "phone": zod.string().nullish(),
+  "alternatePhone": zod.string().nullish(),
   "whatsapp": zod.string().nullish(),
   "email": zod.string().nullish(),
   "website": zod.string().nullish(),
@@ -210,6 +247,8 @@ export const GetFeaturedBusinessesResponse = zod.object({
   "status": zod.string(),
   "isPremium": zod.boolean(),
   "isVerified": zod.boolean(),
+  "isFeatured": zod.boolean(),
+  "establishmentYear": zod.string().nullish(),
   "averageRating": zod.number().nullish(),
   "reviewCount": zod.number().optional(),
   "viewCount": zod.number().optional(),
@@ -223,7 +262,10 @@ export const GetFeaturedBusinessesResponse = zod.object({
   "categoryName": zod.string(),
   "description": zod.string().nullish(),
   "address": zod.string().nullish(),
+  "landmark": zod.string().nullish(),
+  "pinCode": zod.string().nullish(),
   "phone": zod.string().nullish(),
+  "alternatePhone": zod.string().nullish(),
   "whatsapp": zod.string().nullish(),
   "email": zod.string().nullish(),
   "website": zod.string().nullish(),
@@ -232,6 +274,8 @@ export const GetFeaturedBusinessesResponse = zod.object({
   "status": zod.string(),
   "isPremium": zod.boolean(),
   "isVerified": zod.boolean(),
+  "isFeatured": zod.boolean(),
+  "establishmentYear": zod.string().nullish(),
   "averageRating": zod.number().nullish(),
   "reviewCount": zod.number().optional(),
   "viewCount": zod.number().optional(),
@@ -245,7 +289,10 @@ export const GetFeaturedBusinessesResponse = zod.object({
   "categoryName": zod.string(),
   "description": zod.string().nullish(),
   "address": zod.string().nullish(),
+  "landmark": zod.string().nullish(),
+  "pinCode": zod.string().nullish(),
   "phone": zod.string().nullish(),
+  "alternatePhone": zod.string().nullish(),
   "whatsapp": zod.string().nullish(),
   "email": zod.string().nullish(),
   "website": zod.string().nullish(),
@@ -254,6 +301,8 @@ export const GetFeaturedBusinessesResponse = zod.object({
   "status": zod.string(),
   "isPremium": zod.boolean(),
   "isVerified": zod.boolean(),
+  "isFeatured": zod.boolean(),
+  "establishmentYear": zod.string().nullish(),
   "averageRating": zod.number().nullish(),
   "reviewCount": zod.number().optional(),
   "viewCount": zod.number().optional(),
@@ -277,7 +326,12 @@ export const GetBusinessResponse = zod.object({
   "categoryName": zod.string(),
   "description": zod.string().nullish(),
   "address": zod.string().nullish(),
+  "landmark": zod.string().nullish(),
+  "pinCode": zod.string().nullish(),
+  "latitude": zod.number().nullish(),
+  "longitude": zod.number().nullish(),
   "phone": zod.string().nullish(),
+  "alternatePhone": zod.string().nullish(),
   "whatsapp": zod.string().nullish(),
   "email": zod.string().nullish(),
   "website": zod.string().nullish(),
@@ -290,6 +344,9 @@ export const GetBusinessResponse = zod.object({
 }).passthrough().nullish(),
   "logo": zod.string().nullish(),
   "coverImage": zod.string().nullish(),
+  "ownerName": zod.string().nullish(),
+  "ownerPhone": zod.string().nullish(),
+  "ownerEmail": zod.string().nullish(),
   "gallery": zod.array(zod.string()).optional(),
   "services": zod.array(zod.string()).optional(),
   "faqs": zod.array(zod.object({
@@ -299,6 +356,10 @@ export const GetBusinessResponse = zod.object({
   "status": zod.string(),
   "isPremium": zod.boolean(),
   "isVerified": zod.boolean(),
+  "isFeatured": zod.boolean(),
+  "establishmentYear": zod.string().nullish(),
+  "gstNumber": zod.string().nullish(),
+  "panNumber": zod.string().nullish(),
   "averageRating": zod.number().nullish(),
   "reviewCount": zod.number().optional(),
   "viewCount": zod.number().optional(),
@@ -338,6 +399,7 @@ export const UpdateBusinessStatusBody = zod.object({
   "status": zod.string(),
   "isPremium": zod.boolean().optional(),
   "isVerified": zod.boolean().optional(),
+  "isFeatured": zod.boolean().optional(),
   "premiumExpiresAt": zod.string().nullish()
 })
 
@@ -349,7 +411,10 @@ export const UpdateBusinessStatusResponse = zod.object({
   "categoryName": zod.string(),
   "description": zod.string().nullish(),
   "address": zod.string().nullish(),
+  "landmark": zod.string().nullish(),
+  "pinCode": zod.string().nullish(),
   "phone": zod.string().nullish(),
+  "alternatePhone": zod.string().nullish(),
   "whatsapp": zod.string().nullish(),
   "email": zod.string().nullish(),
   "website": zod.string().nullish(),
@@ -358,6 +423,8 @@ export const UpdateBusinessStatusResponse = zod.object({
   "status": zod.string(),
   "isPremium": zod.boolean(),
   "isVerified": zod.boolean(),
+  "isFeatured": zod.boolean(),
+  "establishmentYear": zod.string().nullish(),
   "averageRating": zod.number().nullish(),
   "reviewCount": zod.number().optional(),
   "viewCount": zod.number().optional(),
@@ -377,7 +444,12 @@ export const UpdateBusinessBody = zod.object({
   "categoryId": zod.number(),
   "description": zod.string().optional(),
   "address": zod.string().optional(),
+  "landmark": zod.string().optional(),
+  "pinCode": zod.string().optional(),
+  "latitude": zod.number().optional(),
+  "longitude": zod.number().optional(),
   "phone": zod.string().optional(),
+  "alternatePhone": zod.string().optional(),
   "whatsapp": zod.string().optional(),
   "email": zod.string().optional(),
   "website": zod.string().optional(),
@@ -390,6 +462,12 @@ export const UpdateBusinessBody = zod.object({
 }).passthrough().optional(),
   "logo": zod.string().optional(),
   "coverImage": zod.string().optional(),
+  "ownerName": zod.string().optional(),
+  "ownerPhone": zod.string().optional(),
+  "ownerEmail": zod.string().optional(),
+  "establishmentYear": zod.string().optional(),
+  "gstNumber": zod.string().optional(),
+  "panNumber": zod.string().optional(),
   "gallery": zod.array(zod.string()).optional(),
   "services": zod.array(zod.string()).optional(),
   "faqs": zod.array(zod.object({
@@ -406,7 +484,10 @@ export const UpdateBusinessResponse = zod.object({
   "categoryName": zod.string(),
   "description": zod.string().nullish(),
   "address": zod.string().nullish(),
+  "landmark": zod.string().nullish(),
+  "pinCode": zod.string().nullish(),
   "phone": zod.string().nullish(),
+  "alternatePhone": zod.string().nullish(),
   "whatsapp": zod.string().nullish(),
   "email": zod.string().nullish(),
   "website": zod.string().nullish(),
@@ -415,6 +496,8 @@ export const UpdateBusinessResponse = zod.object({
   "status": zod.string(),
   "isPremium": zod.boolean(),
   "isVerified": zod.boolean(),
+  "isFeatured": zod.boolean(),
+  "establishmentYear": zod.string().nullish(),
   "averageRating": zod.number().nullish(),
   "reviewCount": zod.number().optional(),
   "viewCount": zod.number().optional(),
@@ -780,7 +863,10 @@ export const GetAnalyticsSummaryResponse = zod.object({
   "categoryName": zod.string(),
   "description": zod.string().nullish(),
   "address": zod.string().nullish(),
+  "landmark": zod.string().nullish(),
+  "pinCode": zod.string().nullish(),
   "phone": zod.string().nullish(),
+  "alternatePhone": zod.string().nullish(),
   "whatsapp": zod.string().nullish(),
   "email": zod.string().nullish(),
   "website": zod.string().nullish(),
@@ -789,6 +875,8 @@ export const GetAnalyticsSummaryResponse = zod.object({
   "status": zod.string(),
   "isPremium": zod.boolean(),
   "isVerified": zod.boolean(),
+  "isFeatured": zod.boolean(),
+  "establishmentYear": zod.string().nullish(),
   "averageRating": zod.number().nullish(),
   "reviewCount": zod.number().optional(),
   "viewCount": zod.number().optional(),
@@ -851,9 +939,19 @@ export const GetSettingsResponse = zod.object({
   "developerLinkNewTab": zod.boolean().optional(),
   "developerLinkNofollow": zod.boolean().optional(),
   "marqueeText": zod.string().optional(),
+  "marqueeEnabled": zod.boolean().optional(),
+  "marqueeSpeed": zod.string().optional(),
   "maintenanceMode": zod.boolean().optional(),
   "announcementText": zod.string().optional(),
-  "announcementEnabled": zod.boolean().optional()
+  "announcementEnabled": zod.boolean().optional(),
+  "announcementType": zod.string().optional(),
+  "announcementBgColor": zod.string().optional(),
+  "announcementTextColor": zod.string().optional(),
+  "announcementLink": zod.string().optional(),
+  "announcementImage": zod.string().optional(),
+  "announcementPosition": zod.string().optional(),
+  "announcementStartDate": zod.string().optional(),
+  "announcementEndDate": zod.string().optional()
 })
 
 
@@ -882,9 +980,19 @@ export const UpdateSettingsBody = zod.object({
   "developerLinkNewTab": zod.boolean().optional(),
   "developerLinkNofollow": zod.boolean().optional(),
   "marqueeText": zod.string().optional(),
+  "marqueeEnabled": zod.boolean().optional(),
+  "marqueeSpeed": zod.string().optional(),
   "maintenanceMode": zod.boolean().optional(),
   "announcementText": zod.string().optional(),
-  "announcementEnabled": zod.boolean().optional()
+  "announcementEnabled": zod.boolean().optional(),
+  "announcementType": zod.string().optional(),
+  "announcementBgColor": zod.string().optional(),
+  "announcementTextColor": zod.string().optional(),
+  "announcementLink": zod.string().optional(),
+  "announcementImage": zod.string().optional(),
+  "announcementPosition": zod.string().optional(),
+  "announcementStartDate": zod.string().optional(),
+  "announcementEndDate": zod.string().optional()
 })
 
 export const UpdateSettingsResponse = zod.object({
@@ -909,9 +1017,19 @@ export const UpdateSettingsResponse = zod.object({
   "developerLinkNewTab": zod.boolean().optional(),
   "developerLinkNofollow": zod.boolean().optional(),
   "marqueeText": zod.string().optional(),
+  "marqueeEnabled": zod.boolean().optional(),
+  "marqueeSpeed": zod.string().optional(),
   "maintenanceMode": zod.boolean().optional(),
   "announcementText": zod.string().optional(),
-  "announcementEnabled": zod.boolean().optional()
+  "announcementEnabled": zod.boolean().optional(),
+  "announcementType": zod.string().optional(),
+  "announcementBgColor": zod.string().optional(),
+  "announcementTextColor": zod.string().optional(),
+  "announcementLink": zod.string().optional(),
+  "announcementImage": zod.string().optional(),
+  "announcementPosition": zod.string().optional(),
+  "announcementStartDate": zod.string().optional(),
+  "announcementEndDate": zod.string().optional()
 })
 
 
@@ -933,7 +1051,10 @@ export const SearchResponse = zod.object({
   "categoryName": zod.string(),
   "description": zod.string().nullish(),
   "address": zod.string().nullish(),
+  "landmark": zod.string().nullish(),
+  "pinCode": zod.string().nullish(),
   "phone": zod.string().nullish(),
+  "alternatePhone": zod.string().nullish(),
   "whatsapp": zod.string().nullish(),
   "email": zod.string().nullish(),
   "website": zod.string().nullish(),
@@ -942,6 +1063,8 @@ export const SearchResponse = zod.object({
   "status": zod.string(),
   "isPremium": zod.boolean(),
   "isVerified": zod.boolean(),
+  "isFeatured": zod.boolean(),
+  "establishmentYear": zod.string().nullish(),
   "averageRating": zod.number().nullish(),
   "reviewCount": zod.number().optional(),
   "viewCount": zod.number().optional(),
@@ -982,6 +1105,107 @@ export const UpdateUserRoleResponse = zod.object({
   "name": zod.string().nullish(),
   "role": zod.string(),
   "createdAt": zod.string()
+})
+
+
+/**
+ * @summary List active popups (public)
+ */
+export const ListActivePopupsResponseItem = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "description": zod.string().nullish(),
+  "type": zod.string(),
+  "imageUrl": zod.string().nullish(),
+  "buttonText": zod.string().nullish(),
+  "buttonUrl": zod.string().nullish(),
+  "bgColor": zod.string().nullish(),
+  "isEnabled": zod.boolean(),
+  "scheduleStart": zod.string().nullish(),
+  "scheduleEnd": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+export const ListActivePopupsResponse = zod.array(ListActivePopupsResponseItem)
+
+
+/**
+ * @summary Create popup (admin)
+ */
+export const CreatePopupBody = zod.object({
+  "title": zod.string(),
+  "description": zod.string().optional(),
+  "type": zod.string(),
+  "imageUrl": zod.string().optional(),
+  "buttonText": zod.string().optional(),
+  "buttonUrl": zod.string().optional(),
+  "bgColor": zod.string().optional(),
+  "isEnabled": zod.boolean().optional(),
+  "scheduleStart": zod.string().optional(),
+  "scheduleEnd": zod.string().optional()
+})
+
+
+/**
+ * @summary List all popups (admin)
+ */
+export const ListAllPopupsResponseItem = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "description": zod.string().nullish(),
+  "type": zod.string(),
+  "imageUrl": zod.string().nullish(),
+  "buttonText": zod.string().nullish(),
+  "buttonUrl": zod.string().nullish(),
+  "bgColor": zod.string().nullish(),
+  "isEnabled": zod.boolean(),
+  "scheduleStart": zod.string().nullish(),
+  "scheduleEnd": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+export const ListAllPopupsResponse = zod.array(ListAllPopupsResponseItem)
+
+
+/**
+ * @summary Update popup (admin)
+ */
+export const UpdatePopupParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdatePopupBody = zod.object({
+  "title": zod.string(),
+  "description": zod.string().optional(),
+  "type": zod.string(),
+  "imageUrl": zod.string().optional(),
+  "buttonText": zod.string().optional(),
+  "buttonUrl": zod.string().optional(),
+  "bgColor": zod.string().optional(),
+  "isEnabled": zod.boolean().optional(),
+  "scheduleStart": zod.string().optional(),
+  "scheduleEnd": zod.string().optional()
+})
+
+export const UpdatePopupResponse = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "description": zod.string().nullish(),
+  "type": zod.string(),
+  "imageUrl": zod.string().nullish(),
+  "buttonText": zod.string().nullish(),
+  "buttonUrl": zod.string().nullish(),
+  "bgColor": zod.string().nullish(),
+  "isEnabled": zod.boolean(),
+  "scheduleStart": zod.string().nullish(),
+  "scheduleEnd": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Delete popup (admin)
+ */
+export const DeletePopupParams = zod.object({
+  "id": zod.coerce.number()
 })
 
 

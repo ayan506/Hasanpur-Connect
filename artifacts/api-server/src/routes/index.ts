@@ -11,6 +11,7 @@ import analyticsRouter from "./analytics";
 import settingsRouter from "./settings";
 import searchRouter from "./search";
 import adminUsersRouter from "./admin_users";
+import popupsRouter from "./popups";
 
 const router: IRouter = Router();
 
@@ -26,5 +27,6 @@ router.use("/analytics", analyticsRouter);
 router.use("/settings", settingsRouter);
 router.use("/search", searchRouter);
 router.use("/admin/users", adminUsersRouter);
+router.use("/popups", popupsRouter);
 
 export default router;

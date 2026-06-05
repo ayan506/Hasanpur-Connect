@@ -1,5 +1,5 @@
 import { useParams, Link } from "wouter";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import {
   useGetBusiness, useSubmitReview,
   useSubmitEnquiry, useTrackEvent
@@ -14,11 +14,60 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { useMetaTags } from "@/hooks/use-meta-tags";
+import { BusinessHoursDisplay, getOpenStatus } from "@/components/business/BusinessHoursDisplay";
+import { QRCodeWidget } from "@/components/business/QRCodeWidget";
 import {
-  MapPin, Phone, Globe, MessageCircle, Star, ShieldCheck, Crown,
-  ChevronRight, Clock, Send, Package, ThumbsUp, ChevronDown, ChevronUp
+  MapPin, Phone, Globe, MessageCircle, Star, ShieldCheck, Crown, Bookmark,
+  ChevronRight, Clock, Send, Package, ThumbsUp, ChevronDown, ChevronUp,
+  Share2, Navigation, Flag, Edit3, Mail, CalendarDays, Building2, QrCode,
+  Facebook, Instagram, Youtube, Twitter, HelpCircle
 } from "lucide-react";
 import { useEffect } from "react";
+
+function generateFAQs(business: any): Array<{ question: string; answer: string }> {
+  const faqs: Array<{ question: string; answer: string }> = [];
+  const name = business.name;
+
+  if (business.businessHours) {
+    try {
+      const hours = typeof business.businessHours === "string"
+        ? JSON.parse(business.businessHours)
+        : business.businessHours;
+      const status = getOpenStatus(hours);
+      faqs.push({
+        question: `What are the opening hours of ${name}?`,
+        answer: status.open ? `${name} is currently open. ${status.label}.` : `${name} is currently closed. ${status.label}.`,
+      });
+    } catch { /* skip */ }
+  }
+
+  if (business.address) {
+    faqs.push({
+      question: `Where is ${name} located?`,
+      answer: `${name} is located at ${business.address}${business.landmark ? `, near ${business.landmark}` : ""}${business.pinCode ? `, Pin Code: ${business.pinCode}` : ""}, Hasanpur, Uttar Pradesh.`,
+    });
+  }
+
+  if (business.phone || business.whatsapp) {
+    faqs.push({
+      question: `How can I contact ${name}?`,
+      answer: [
+        business.phone ? `Call us at ${business.phone}` : null,
+        business.whatsapp ? `WhatsApp at ${business.whatsapp}` : null,
+        business.email ? `Email at ${business.email}` : null,
+      ].filter(Boolean).join(". ") + ".",
+    });
+  }
+
+  if (business.description) {
+    faqs.push({
+      question: `What services does ${name} offer?`,
+      answer: business.description,
+    });
+  }
+
+  return faqs;
+}
 
 export default function BusinessDetail() {
   const { slug } = useParams<{ slug: string }>();
@@ -27,6 +76,7 @@ export default function BusinessDetail() {
   const submitReview = useSubmitReview();
   const submitEnquiry = useSubmitEnquiry();
   const trackEvent = useTrackEvent();
+  const [showQR, setShowQR] = useState(false);
 
   const reviews = business?.reviews ?? [];
   const products = business?.products ?? [];
@@ -34,9 +84,10 @@ export default function BusinessDetail() {
   const [reviewForm, setReviewForm] = useState({ reviewerName: "", rating: 5, content: "" });
   const [enquiryForm, setEnquiryForm] = useState({ name: "", phone: "", email: "", message: "" });
   const [showAllReviews, setShowAllReviews] = useState(false);
+  const [showAllFaqs, setShowAllFaqs] = useState(false);
 
   useMetaTags({
-    title: business?.name || "Business",
+    title: business ? `${business.name} - Hasanpur Connect` : "Business",
     description: business?.description || `View details for ${business?.name} in Hasanpur`,
   });
 
@@ -68,6 +119,30 @@ export default function BusinessDetail() {
     }
   };
 
+  const handleShare = async () => {
+    const url = window.location.href;
+    if (navigator.share) {
+      await navigator.share({ title: business?.name, url });
+    } else {
+      await navigator.clipboard.writeText(url);
+      toast({ title: "Link copied!", description: "Business profile link copied." });
+    }
+  };
+
+  const handleDirections = () => {
+    if ((business as any)?.latitude && (business as any)?.longitude) {
+      window.open(`https://maps.google.com/?q=${(business as any).latitude},${(business as any).longitude}`, "_blank");
+    } else if (business?.address) {
+      window.open(`https://maps.google.com/?q=${encodeURIComponent(business.address + ", Hasanpur, UP")}`, "_blank");
+    }
+  };
+
+  const handleReport = () => {
+    const subject = encodeURIComponent(`Report: ${business?.name}`);
+    const body = encodeURIComponent(`I'd like to report an issue with the listing: ${business?.name} (${window.location.href})\n\nIssue: `);
+    window.open(`mailto:info@hasanpurconnect.com?subject=${subject}&body=${body}`, "_blank");
+  };
+
   if (isLoading) {
     return (
       <Layout>
@@ -77,7 +152,6 @@ export default function BusinessDetail() {
             <div className="md:col-span-2 space-y-4">
               <div className="h-8 w-1/2 bg-muted animate-pulse rounded" />
               <div className="h-4 bg-muted animate-pulse rounded" />
-              <div className="h-4 bg-muted animate-pulse rounded w-3/4" />
             </div>
             <div className="h-48 bg-muted animate-pulse rounded-xl" />
           </div>
@@ -97,13 +171,26 @@ export default function BusinessDetail() {
     );
   }
 
+  const biz = business as any;
+  const businessHours = typeof biz.businessHours === "object" ? biz.businessHours : null;
+  const socialLinks = typeof biz.socialLinks === "object" ? biz.socialLinks : null;
+
+  const allFaqs = [
+    ...(biz.faqs || []),
+    ...(biz.faqs?.length === 0 ? generateFAQs(biz) : []),
+  ];
+  const autoFaqs = allFaqs.length === 0 ? generateFAQs(biz) : allFaqs;
+  const displayedFaqs = showAllFaqs ? autoFaqs : autoFaqs.slice(0, 3);
   const displayedReviews = showAllReviews ? reviews : reviews.slice(0, 3);
+
+  const openStatus = businessHours ? getOpenStatus(businessHours) : null;
 
   return (
     <Layout>
       {(business.coverImage || business.logo) && (
-        <div className="w-full h-56 md:h-80 overflow-hidden bg-muted">
+        <div className="w-full h-56 md:h-80 overflow-hidden bg-muted relative">
           <img src={business.coverImage || business.logo!} alt={business.name} className="w-full h-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
         </div>
       )}
 
@@ -123,9 +210,16 @@ export default function BusinessDetail() {
         </nav>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2 space-y-8">
+          <div className="lg:col-span-2 space-y-6">
+
+            {/* Header */}
             <div>
-              <div className="flex flex-wrap items-start gap-3 mb-3">
+              <div className="flex flex-wrap items-start gap-2 mb-3">
+                {biz.isFeatured && (
+                  <Badge className="bg-purple-600 text-white border-none">
+                    <Bookmark className="w-3 h-3 mr-1" /> Featured
+                  </Badge>
+                )}
                 {business.isPremium && (
                   <Badge className="bg-amber-500 text-white border-none">
                     <Crown className="w-3 h-3 mr-1" /> Premium
@@ -136,12 +230,21 @@ export default function BusinessDetail() {
                     <ShieldCheck className="w-3 h-3 mr-1" /> Verified
                   </Badge>
                 )}
-                {business.categoryName && (
-                  <Badge variant="outline">{business.categoryName}</Badge>
+                {openStatus && (
+                  <span className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full ${
+                    openStatus.open
+                      ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
+                      : "bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400"
+                  }`}>
+                    {openStatus.open ? "🟢 Open Now" : "🔴 Closed Now"}
+                  </span>
                 )}
+                {business.categoryName && <Badge variant="outline">{business.categoryName}</Badge>}
               </div>
+
               <h1 className="text-3xl font-bold mb-2">{business.name}</h1>
-              <div className="flex items-center gap-3 text-sm text-muted-foreground flex-wrap">
+
+              <div className="flex items-center gap-3 text-sm text-muted-foreground flex-wrap mb-4">
                 {business.averageRating != null && (
                   <span className="flex items-center gap-1 text-amber-500 font-medium">
                     <Star className="w-4 h-4 fill-current" />
@@ -152,33 +255,93 @@ export default function BusinessDetail() {
                 {business.address && (
                   <span className="flex items-center gap-1">
                     <MapPin className="w-4 h-4" /> {business.address}
+                    {biz.pinCode && <span className="text-xs">— {biz.pinCode}</span>}
                   </span>
+                )}
+                {biz.establishmentYear && (
+                  <span className="flex items-center gap-1">
+                    <CalendarDays className="w-4 h-4" /> Est. {biz.establishmentYear}
+                  </span>
+                )}
+              </div>
+
+              {/* Action buttons row */}
+              <div className="flex flex-wrap gap-2">
+                {business.phone && (
+                  <a href={`tel:${business.phone}`} onClick={() => trackEvent.mutate({ data: { entityId: business.id, entityType: "business", eventType: "call_click" } })}>
+                    <Button size="sm" className="gap-1.5"><Phone className="w-3.5 h-3.5" /> Call</Button>
+                  </a>
+                )}
+                {business.whatsapp && (
+                  <a href={`https://wa.me/${business.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent.mutate({ data: { entityId: business.id, entityType: "business", eventType: "whatsapp_click" } })}>
+                    <Button size="sm" className="bg-[#25D366] hover:bg-[#20BD5A] text-white gap-1.5"><MessageCircle className="w-3.5 h-3.5" /> WhatsApp</Button>
+                  </a>
+                )}
+                <Button size="sm" variant="outline" className="gap-1.5" onClick={handleDirections}>
+                  <Navigation className="w-3.5 h-3.5" /> Directions
+                </Button>
+                <Button size="sm" variant="outline" className="gap-1.5" onClick={handleShare}>
+                  <Share2 className="w-3.5 h-3.5" /> Share
+                </Button>
+                <Button size="sm" variant="outline" className="gap-1.5" onClick={() => setShowQR(!showQR)}>
+                  <QrCode className="w-3.5 h-3.5" /> QR Code
+                </Button>
+                {business.website && (
+                  <a href={business.website} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent.mutate({ data: { entityId: business.id, entityType: "business", eventType: "website_click" } })}>
+                    <Button size="sm" variant="outline" className="gap-1.5"><Globe className="w-3.5 h-3.5" /> Website</Button>
+                  </a>
                 )}
               </div>
             </div>
 
+            {/* QR Code panel */}
+            {showQR && (
+              <Card>
+                <CardContent className="p-5 flex justify-center">
+                  <QRCodeWidget businessSlug={slug!} businessName={business.name} size={160} />
+                </CardContent>
+              </Card>
+            )}
+
+            {/* About */}
             {business.description && (
               <Card>
                 <CardHeader><CardTitle>About</CardTitle></CardHeader>
                 <CardContent>
                   <p className="text-muted-foreground leading-relaxed">{business.description}</p>
+                  {biz.services && biz.services.length > 0 && (
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      {biz.services.map((s: string, i: number) => (
+                        <Badge key={i} variant="secondary">{s}</Badge>
+                      ))}
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             )}
 
+            {/* Business Hours */}
+            {businessHours && (
+              <Card>
+                <CardHeader><CardTitle className="flex items-center gap-2"><Clock className="w-5 h-5" /> Business Hours</CardTitle></CardHeader>
+                <CardContent>
+                  <BusinessHoursDisplay hours={businessHours} />
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Products */}
             {products && products.length > 0 && (
               <Card>
                 <CardHeader><CardTitle className="flex items-center gap-2"><Package className="w-5 h-5" /> Products & Services</CardTitle></CardHeader>
                 <CardContent>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {products.map(p => (
+                    {products.map((p: any) => (
                       <div key={p.id} className="border rounded-lg p-4 hover:border-primary/40 transition-colors">
                         {p.image && <img src={p.image} alt={p.name} className="w-full h-32 object-cover rounded-md mb-3" />}
                         <h3 className="font-semibold">{p.name}</h3>
                         {p.description && <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{p.description}</p>}
-                        {p.price && (
-                          <p className="mt-2 font-bold text-primary">₹{p.price}</p>
-                        )}
+                        {p.price && <p className="mt-2 font-bold text-primary">₹{p.price}</p>}
                       </div>
                     ))}
                   </div>
@@ -186,21 +349,41 @@ export default function BusinessDetail() {
               </Card>
             )}
 
+            {/* FAQs */}
+            {autoFaqs.length > 0 && (
+              <Card>
+                <CardHeader><CardTitle className="flex items-center gap-2"><HelpCircle className="w-5 h-5" /> Frequently Asked Questions</CardTitle></CardHeader>
+                <CardContent className="space-y-4">
+                  {displayedFaqs.map((faq: any, i: number) => (
+                    <div key={i} className="border-b pb-3 last:border-0">
+                      <p className="font-medium text-sm mb-1">Q: {faq.question}</p>
+                      <p className="text-sm text-muted-foreground">A: {faq.answer}</p>
+                    </div>
+                  ))}
+                  {autoFaqs.length > 3 && (
+                    <Button variant="ghost" size="sm" onClick={() => setShowAllFaqs(!showAllFaqs)} className="w-full">
+                      {showAllFaqs ? <><ChevronUp className="w-4 h-4 mr-2" /> Show Less</> : <><ChevronDown className="w-4 h-4 mr-2" /> Show All {autoFaqs.length} FAQs</>}
+                    </Button>
+                  )}
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Reviews */}
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <ThumbsUp className="w-5 h-5" />
-                  Reviews ({reviews.length})
+                  <ThumbsUp className="w-5 h-5" /> Reviews ({reviews.length})
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
                 {displayedReviews.length === 0 ? (
-                  <p className="text-muted-foreground text-sm">No reviews yet. Be the first to review!</p>
+                  <p className="text-muted-foreground text-sm">No reviews yet. Be the first!</p>
                 ) : (
-                  displayedReviews.map(r => (
+                  displayedReviews.map((r: any) => (
                     <div key={r.id} className="border-b pb-4 last:border-0">
                       <div className="flex items-center justify-between mb-2">
-                        <span className="font-semibold">{(r as any).reviewerName}</span>
+                        <span className="font-semibold">{r.reviewerName}</span>
                         <div className="flex items-center gap-1 text-amber-500">
                           {Array.from({ length: r.rating }).map((_, i) => (
                             <Star key={i} className="w-3 h-3 fill-current" />
@@ -213,10 +396,9 @@ export default function BusinessDetail() {
                 )}
                 {reviews.length > 3 && (
                   <Button variant="ghost" size="sm" onClick={() => setShowAllReviews(!showAllReviews)} className="w-full">
-                    {showAllReviews ? <><ChevronUp className="w-4 h-4 mr-2" /> Show Less</> : <><ChevronDown className="w-4 h-4 mr-2" /> Show All {reviews.length} Reviews</>}
+                    {showAllReviews ? <><ChevronUp className="w-4 h-4 mr-2" /> Show Less</> : <><ChevronDown className="w-4 h-4 mr-2" /> All {reviews.length} Reviews</>}
                   </Button>
                 )}
-
                 <Separator />
                 <div>
                   <h3 className="font-semibold mb-4">Write a Review</h3>
@@ -246,16 +428,30 @@ export default function BusinessDetail() {
                 </div>
               </CardContent>
             </Card>
+
+            {/* Report / Suggest edit */}
+            <div className="flex gap-3 text-sm text-muted-foreground">
+              <button onClick={handleReport} className="flex items-center gap-1.5 hover:text-foreground transition-colors">
+                <Flag className="w-4 h-4" /> Report Business
+              </button>
+              <button className="flex items-center gap-1.5 hover:text-foreground transition-colors" onClick={() => toast({ title: "Suggestion received", description: "Thank you! Our team will review it." })}>
+                <Edit3 className="w-4 h-4" /> Suggest Edit
+              </button>
+            </div>
           </div>
 
+          {/* Sidebar */}
           <div className="space-y-4">
             <Card>
               <CardContent className="p-5 space-y-3">
                 {business.phone && (
                   <a href={`tel:${business.phone}`} className="block" onClick={() => trackEvent.mutate({ data: { entityId: business.id, entityType: "business", eventType: "call_click" } })}>
-                    <Button className="w-full" size="lg">
-                      <Phone className="mr-2 w-4 h-4" /> Call Now
-                    </Button>
+                    <Button className="w-full" size="lg"><Phone className="mr-2 w-4 h-4" /> Call Now</Button>
+                  </a>
+                )}
+                {biz.alternatePhone && (
+                  <a href={`tel:${biz.alternatePhone}`} className="block">
+                    <Button variant="outline" className="w-full"><Phone className="mr-2 w-4 h-4" /> Alt. Number</Button>
                   </a>
                 )}
                 {business.whatsapp && (
@@ -267,26 +463,98 @@ export default function BusinessDetail() {
                 )}
                 {business.website && (
                   <a href={business.website} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent.mutate({ data: { entityId: business.id, entityType: "business", eventType: "website_click" } })}>
-                    <Button variant="outline" className="w-full" size="lg">
-                      <Globe className="mr-2 w-4 h-4" /> Visit Website
-                    </Button>
+                    <Button variant="outline" className="w-full"><Globe className="mr-2 w-4 h-4" /> Visit Website</Button>
+                  </a>
+                )}
+                {business.email && (
+                  <a href={`mailto:${business.email}`}>
+                    <Button variant="ghost" className="w-full"><Mail className="mr-2 w-4 h-4" /> Email</Button>
                   </a>
                 )}
               </CardContent>
             </Card>
 
-            {business.address && (
+            {/* Location */}
+            {(business.address || biz.landmark || biz.pinCode) && (
               <Card>
                 <CardContent className="p-5 space-y-2">
                   <h3 className="font-semibold">Location</h3>
-                  <p className="text-sm text-muted-foreground flex items-start gap-2">
-                    <MapPin className="w-4 h-4 shrink-0 mt-0.5 text-primary" />
-                    {business.address}
-                  </p>
+                  {business.address && (
+                    <p className="text-sm text-muted-foreground flex items-start gap-2">
+                      <MapPin className="w-4 h-4 shrink-0 mt-0.5 text-primary" />
+                      {business.address}
+                    </p>
+                  )}
+                  {biz.landmark && <p className="text-sm text-muted-foreground ml-6">Near: {biz.landmark}</p>}
+                  {biz.pinCode && <p className="text-sm text-muted-foreground ml-6">Pin Code: {biz.pinCode}</p>}
+                  <Button variant="outline" size="sm" className="w-full mt-2 gap-1.5" onClick={handleDirections}>
+                    <Navigation className="w-3.5 h-3.5" /> Get Directions
+                  </Button>
                 </CardContent>
               </Card>
             )}
 
+            {/* Business Info */}
+            {(biz.establishmentYear || biz.ownerName || biz.email) && (
+              <Card>
+                <CardContent className="p-5 space-y-2">
+                  <h3 className="font-semibold">Details</h3>
+                  {biz.establishmentYear && (
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <Building2 className="w-4 h-4 text-primary" />
+                      Established: {biz.establishmentYear}
+                    </div>
+                  )}
+                  {biz.ownerName && (
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <ShieldCheck className="w-4 h-4 text-primary" />
+                      Owner: {biz.ownerName}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Social Links */}
+            {socialLinks && Object.keys(socialLinks).length > 0 && (
+              <Card>
+                <CardContent className="p-5 space-y-2">
+                  <h3 className="font-semibold mb-3">Follow Us</h3>
+                  <div className="flex gap-2 flex-wrap">
+                    {socialLinks.facebook && (
+                      <a href={socialLinks.facebook} target="_blank" rel="noopener noreferrer">
+                        <Button size="icon" variant="outline" className="w-9 h-9"><Facebook className="w-4 h-4 text-blue-600" /></Button>
+                      </a>
+                    )}
+                    {socialLinks.instagram && (
+                      <a href={socialLinks.instagram} target="_blank" rel="noopener noreferrer">
+                        <Button size="icon" variant="outline" className="w-9 h-9"><Instagram className="w-4 h-4 text-pink-600" /></Button>
+                      </a>
+                    )}
+                    {socialLinks.youtube && (
+                      <a href={socialLinks.youtube} target="_blank" rel="noopener noreferrer">
+                        <Button size="icon" variant="outline" className="w-9 h-9"><Youtube className="w-4 h-4 text-red-600" /></Button>
+                      </a>
+                    )}
+                    {socialLinks.twitter && (
+                      <a href={socialLinks.twitter} target="_blank" rel="noopener noreferrer">
+                        <Button size="icon" variant="outline" className="w-9 h-9"><Twitter className="w-4 h-4" /></Button>
+                      </a>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* QR Code sidebar */}
+            <Card>
+              <CardContent className="p-5">
+                <h3 className="font-semibold mb-3 text-sm">Share via QR Code</h3>
+                <QRCodeWidget businessSlug={slug!} businessName={business.name} size={120} />
+              </CardContent>
+            </Card>
+
+            {/* Enquiry */}
             <Card>
               <CardHeader><CardTitle className="text-base">Send Enquiry</CardTitle></CardHeader>
               <CardContent>

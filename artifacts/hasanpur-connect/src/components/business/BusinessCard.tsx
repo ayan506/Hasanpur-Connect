@@ -1,9 +1,10 @@
 import { Link } from "wouter";
-import { Star, MapPin, Phone, MessageCircle, ShieldCheck, Crown } from "lucide-react";
+import { Star, MapPin, Phone, MessageCircle, ShieldCheck, Crown, Bookmark } from "lucide-react";
 import { Business } from "@workspace/api-client-react";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { OpenNowBadge } from "@/components/business/BusinessHoursDisplay";
 
 interface BusinessCardProps {
   business: Business;
@@ -26,6 +27,11 @@ export function BusinessCard({ business }: BusinessCardProps) {
         )}
         
         <div className="absolute top-2 left-2 flex flex-col gap-1">
+          {(business as any).isFeatured && (
+            <Badge className="bg-purple-600 hover:bg-purple-700 text-white border-none flex items-center gap-1 shadow-md">
+              <Bookmark className="w-3 h-3" /> Featured
+            </Badge>
+          )}
           {business.isPremium && (
             <Badge className="bg-amber-500 hover:bg-amber-600 text-white border-none flex items-center gap-1 shadow-md">
               <Crown className="w-3 h-3" /> Premium
@@ -36,6 +42,9 @@ export function BusinessCard({ business }: BusinessCardProps) {
               <ShieldCheck className="w-3 h-3" /> Verified
             </Badge>
           )}
+        </div>
+        <div className="absolute top-2 right-2">
+          <OpenNowBadge hours={(business as any).businessHours} />
         </div>
         
         <div className="absolute bottom-2 right-2">

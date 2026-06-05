@@ -17,7 +17,13 @@ export interface Business {
   /** @nullable */
   address?: string | null;
   /** @nullable */
+  landmark?: string | null;
+  /** @nullable */
+  pinCode?: string | null;
+  /** @nullable */
   phone?: string | null;
+  /** @nullable */
+  alternatePhone?: string | null;
   /** @nullable */
   whatsapp?: string | null;
   /** @nullable */
@@ -31,6 +37,9 @@ export interface Business {
   status: string;
   isPremium: boolean;
   isVerified: boolean;
+  isFeatured: boolean;
+  /** @nullable */
+  establishmentYear?: string | null;
   /** @nullable */
   averageRating?: number | null;
   reviewCount?: number;
