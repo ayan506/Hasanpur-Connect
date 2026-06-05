@@ -35,4 +35,8 @@ page?: number | null;
  * @nullable
  */
 limit?: number | null;
+/**
+ * @nullable
+ */
+ownerEmail?: string | null;
 };

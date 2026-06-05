@@ -41,4 +41,9 @@ export interface SiteSettings {
   announcementPosition?: string;
   announcementStartDate?: string;
   announcementEndDate?: string;
+  seoOgImage?: string;
+  seoKeywords?: string;
+  seoGoogleSearchConsole?: string;
+  seoRobotsNoIndex?: boolean;
+  faviconUrl?: string;
 }

@@ -29,7 +29,7 @@ router.get("/", async (req, res) => {
   const parsed = ListBlogPostsQueryParams.safeParse(req.query);
   if (!parsed.success) return res.status(400).json({ error: "Invalid query" });
   const { status = "published", page = 1, limit = 10 } = parsed.data;
-  const where = status ? eq(blogPostsTable.status, status) : undefined;
+  const where = (!status || status === "all") ? undefined : eq(blogPostsTable.status, status);
   const [{ total }] = await db.select({ total: sql<number>`count(*)::int` }).from(blogPostsTable).where(where);
   const rows = await db.select().from(blogPostsTable).where(where)
     .orderBy(desc(blogPostsTable.createdAt))

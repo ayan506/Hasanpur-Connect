@@ -140,6 +140,10 @@ paths:
           in: query
           schema:
             type: ["integer", "null"]
+        - name: ownerEmail
+          in: query
+          schema:
+            type: ["string", "null"]
       responses:
         "200":
           description: Paginated business list
@@ -716,6 +720,46 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/User"
+    post:
+      operationId: registerUser
+      tags: [settings]
+      summary: Register a new user account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserRegistration"
+      responses:
+        "201":
+          description: Registered user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "409":
+          description: Email already registered
+
+  /admin/users/by-email:
+    get:
+      operationId: getUserByEmail
+      tags: [settings]
+      summary: Get a user by email
+      parameters:
+        - name: email
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: User found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "404":
+          description: Not found
 
   /admin/users/{id}/role:
     patch:
@@ -1351,6 +1395,11 @@ components:
         announcementPosition:    { type: string }
         announcementStartDate:   { type: string }
         announcementEndDate:     { type: string }
+        seoOgImage:              { type: string }
+        seoKeywords:             { type: string }
+        seoGoogleSearchConsole:  { type: string }
+        seoRobotsNoIndex:        { type: boolean }
+        faviconUrl:              { type: string }
 
     # ── User ──
     User:
@@ -1368,6 +1417,15 @@ components:
       required: [role]
       properties:
         role: { type: string }
+
+    UserRegistration:
+      type: object
+      required: [email, name]
+      properties:
+        email:    { type: string }
+        name:     { type: string }
+        phone:    { type: ["string", "null"] }
+        role:     { type: ["string", "null"] }
 
     # ── Search ──
     SearchResults:

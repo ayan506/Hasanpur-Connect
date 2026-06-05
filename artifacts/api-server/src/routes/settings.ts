@@ -40,6 +40,11 @@ const DEFAULT_SETTINGS: Record<string, string> = {
   announcementPosition: "top",
   announcementStartDate: "",
   announcementEndDate: "",
+  seoOgImage: "",
+  seoKeywords: "Hasanpur, local business directory, Uttar Pradesh, doctors, restaurants, hotels",
+  seoGoogleSearchConsole: "",
+  seoRobotsNoIndex: "false",
+  faviconUrl: "",
 };
 
 async function getAll(): Promise<Record<string, string>> {
@@ -87,6 +92,11 @@ function toResponse(map: Record<string, string>) {
     announcementPosition: map.announcementPosition,
     announcementStartDate: map.announcementStartDate,
     announcementEndDate: map.announcementEndDate,
+    seoOgImage: map.seoOgImage,
+    seoKeywords: map.seoKeywords,
+    seoGoogleSearchConsole: map.seoGoogleSearchConsole,
+    seoRobotsNoIndex: map.seoRobotsNoIndex === "true",
+    faviconUrl: map.faviconUrl,
   };
 }
 

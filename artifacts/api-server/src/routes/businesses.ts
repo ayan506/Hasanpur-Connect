@@ -58,10 +58,12 @@ router.get("/featured", async (_req, res) => {
 router.get("/", async (req, res) => {
   const parsed = ListBusinessesQueryParams.safeParse(req.query);
   if (!parsed.success) return res.status(400).json({ error: "Invalid query" });
-  const { category, status, premium, verified, q, page = 1, limit = 20 } = parsed.data;
+  const { category, status, premium, verified, q, page = 1, limit = 20, ownerEmail } = parsed.data as any;
   const conditions = [];
-  if (status) conditions.push(eq(businessesTable.status, status));
+  if (status === "all") { /* no status filter */ }
+  else if (status) conditions.push(eq(businessesTable.status, status));
   else conditions.push(eq(businessesTable.status, "approved"));
+  if (ownerEmail) conditions.push(eq(businessesTable.ownerEmail, ownerEmail));
   if (premium === "true") conditions.push(eq(businessesTable.isPremium, true));
   if (verified === "true") conditions.push(eq(businessesTable.isVerified, true));
   if (q) conditions.push(or(ilike(businessesTable.name, `%${q}%`), ilike(businessesTable.description, `%${q}%`))!);
@@ -128,6 +130,7 @@ router.post("/", async (req, res) => {
     email: d.email, website: d.website, mapEmbed: d.mapEmbed,
     logo: d.logo, coverImage: d.coverImage,
     ownerName: d.ownerName, ownerPhone: d.ownerPhone, ownerEmail: d.ownerEmail,
+    ownerId: d.ownerEmail ?? null,
     establishmentYear: d.establishmentYear, gstNumber: d.gstNumber, panNumber: d.panNumber,
     socialLinksJson: d.socialLinks ? JSON.stringify(d.socialLinks) : null,
     businessHoursJson: d.businessHours ? JSON.stringify(d.businessHours) : null,

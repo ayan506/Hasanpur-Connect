@@ -91,7 +91,8 @@ export const ListBusinessesQueryParams = zod.object({
   "verified": zod.coerce.string().nullish(),
   "q": zod.coerce.string().nullish(),
   "page": zod.coerce.number().nullish(),
-  "limit": zod.coerce.number().nullish()
+  "limit": zod.coerce.number().nullish(),
+  "ownerEmail": zod.coerce.string().nullish()
 })
 
 export const ListBusinessesResponse = zod.object({
@@ -951,7 +952,12 @@ export const GetSettingsResponse = zod.object({
   "announcementImage": zod.string().optional(),
   "announcementPosition": zod.string().optional(),
   "announcementStartDate": zod.string().optional(),
-  "announcementEndDate": zod.string().optional()
+  "announcementEndDate": zod.string().optional(),
+  "seoOgImage": zod.string().optional(),
+  "seoKeywords": zod.string().optional(),
+  "seoGoogleSearchConsole": zod.string().optional(),
+  "seoRobotsNoIndex": zod.boolean().optional(),
+  "faviconUrl": zod.string().optional()
 })
 
 
@@ -992,7 +998,12 @@ export const UpdateSettingsBody = zod.object({
   "announcementImage": zod.string().optional(),
   "announcementPosition": zod.string().optional(),
   "announcementStartDate": zod.string().optional(),
-  "announcementEndDate": zod.string().optional()
+  "announcementEndDate": zod.string().optional(),
+  "seoOgImage": zod.string().optional(),
+  "seoKeywords": zod.string().optional(),
+  "seoGoogleSearchConsole": zod.string().optional(),
+  "seoRobotsNoIndex": zod.boolean().optional(),
+  "faviconUrl": zod.string().optional()
 })
 
 export const UpdateSettingsResponse = zod.object({
@@ -1029,7 +1040,12 @@ export const UpdateSettingsResponse = zod.object({
   "announcementImage": zod.string().optional(),
   "announcementPosition": zod.string().optional(),
   "announcementStartDate": zod.string().optional(),
-  "announcementEndDate": zod.string().optional()
+  "announcementEndDate": zod.string().optional(),
+  "seoOgImage": zod.string().optional(),
+  "seoKeywords": zod.string().optional(),
+  "seoGoogleSearchConsole": zod.string().optional(),
+  "seoRobotsNoIndex": zod.boolean().optional(),
+  "faviconUrl": zod.string().optional()
 })
 
 
@@ -1086,6 +1102,33 @@ export const ListUsersResponseItem = zod.object({
   "createdAt": zod.string()
 })
 export const ListUsersResponse = zod.array(ListUsersResponseItem)
+
+
+/**
+ * @summary Register a new user account
+ */
+export const RegisterUserBody = zod.object({
+  "email": zod.string(),
+  "name": zod.string(),
+  "phone": zod.string().nullish(),
+  "role": zod.string().nullish()
+})
+
+
+/**
+ * @summary Get a user by email
+ */
+export const GetUserByEmailQueryParams = zod.object({
+  "email": zod.coerce.string()
+})
+
+export const GetUserByEmailResponse = zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "name": zod.string().nullish(),
+  "role": zod.string(),
+  "createdAt": zod.string()
+})
 
 
 /**

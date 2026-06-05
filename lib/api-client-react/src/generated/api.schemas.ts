@@ -477,6 +477,11 @@ export interface SiteSettings {
   announcementPosition?: string;
   announcementStartDate?: string;
   announcementEndDate?: string;
+  seoOgImage?: string;
+  seoKeywords?: string;
+  seoGoogleSearchConsole?: string;
+  seoRobotsNoIndex?: boolean;
+  faviconUrl?: string;
 }
 
 export interface User {
@@ -490,6 +495,15 @@ export interface User {
 
 export interface UserRoleUpdate {
   role: string;
+}
+
+export interface UserRegistration {
+  email: string;
+  name: string;
+  /** @nullable */
+  phone?: string | null;
+  /** @nullable */
+  role?: string | null;
 }
 
 export interface SearchResults {
@@ -527,6 +541,10 @@ page?: number | null;
  * @nullable
  */
 limit?: number | null;
+/**
+ * @nullable
+ */
+ownerEmail?: string | null;
 };
 
 export type ListProductsParams = {
@@ -579,5 +597,9 @@ type?: string | null;
  * @nullable
  */
 category?: string | null;
+};
+
+export type GetUserByEmailParams = {
+email: string;
 };
 
