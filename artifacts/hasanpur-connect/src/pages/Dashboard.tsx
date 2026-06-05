@@ -43,8 +43,8 @@ export default function Dashboard() {
     );
   }
 
-  const { data: businesses } = useListBusinesses({ limit: 5 });
-  const myBusiness = businesses?.[0];
+  const { data: businessList } = useListBusinesses({ limit: 5 });
+  const myBusiness = businessList?.businesses?.[0];
 
   const { data: enquiries } = useListEnquiries({ businessSlug: myBusiness?.slug, limit: 20 });
   const { data: reviews } = useListReviews({ businessSlug: myBusiness?.slug, limit: 20 });

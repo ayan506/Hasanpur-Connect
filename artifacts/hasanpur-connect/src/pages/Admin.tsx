@@ -93,12 +93,12 @@ export default function Admin() {
 
 function BusinessesTab() {
   const { toast } = useToast();
-  const { data: businesses, refetch } = useListBusinesses({ limit: 100 });
+  const { data: businessList, refetch } = useListBusinesses({ limit: 100 });
   const updateStatus = useUpdateBusinessStatus();
   const deleteBusiness = useDeleteBusiness();
   const [filter, setFilter] = useState("all");
 
-  const filtered = businesses?.filter(b => filter === "all" || b.status === filter) || [];
+  const filtered = (businessList?.businesses || []).filter(b => filter === "all" || b.status === filter);
 
   const handleStatus = async (slug: string, status: string) => {
     await updateStatus.mutateAsync({ slug, body: { status } });
