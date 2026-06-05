@@ -66,7 +66,7 @@ export default function RegisterPage() {
     }
     try {
       await createBusiness.mutateAsync({
-        body: {
+        data: {
           name: form.name,
           categoryId: Number(form.categoryId),
           description: form.description || undefined,
@@ -75,9 +75,6 @@ export default function RegisterPage() {
           whatsapp: form.whatsapp || undefined,
           email: form.email || undefined,
           website: form.website || undefined,
-          ownerName: form.ownerName || undefined,
-          ownerEmail: form.ownerEmail || undefined,
-          ownerPhone: form.ownerPhone || undefined,
         }
       });
       setSubmitted(true);

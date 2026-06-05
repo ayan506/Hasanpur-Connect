@@ -18,7 +18,7 @@ export default function SearchPage() {
   const [inputValue, setInputValue] = useState(params.get("q") || "");
 
   const { data: categories } = useListCategories();
-  const { data, isLoading } = useSearch({ q: query, category: category !== "all" ? category : undefined, limit: 50 });
+  const { data, isLoading } = useSearch({ q: query, category: category !== "all" ? category : undefined });
 
   useMetaTags({ title: query ? `Search: ${query}` : "Browse Businesses", description: "Find the best businesses in Hasanpur" });
 

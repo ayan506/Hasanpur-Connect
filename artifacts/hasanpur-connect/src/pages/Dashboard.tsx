@@ -46,14 +46,14 @@ export default function Dashboard() {
   const { data: businessList } = useListBusinesses({ limit: 5 });
   const myBusiness = businessList?.businesses?.[0];
 
-  const { data: enquiries } = useListEnquiries({ businessSlug: myBusiness?.slug, limit: 20 });
-  const { data: reviews } = useListReviews({ businessSlug: myBusiness?.slug, limit: 20 });
-  const { data: analytics } = useGetBusinessAnalytics(myBusiness?.slug || "");
-  const { data: products, refetch: refetchProducts } = useListProducts({ businessSlug: myBusiness?.slug });
+  const { data: enquiries } = useListEnquiries({ businessId: myBusiness?.id });
+  const { data: reviews } = useListReviews({ businessId: myBusiness?.id });
+  const { data: analytics } = useGetBusinessAnalytics(myBusiness?.id ?? 0);
+  const { data: products, refetch: refetchProducts } = useListProducts({ businessId: myBusiness?.id });
   const createProduct = useCreateProduct();
   const deleteProduct = useDeleteProduct();
 
-  const [productForm, setProductForm] = useState({ name: "", description: "", price: "", unit: "" });
+  const [productForm, setProductForm] = useState({ name: "", description: "", price: "" });
   const [productDialogOpen, setProductDialogOpen] = useState(false);
 
   const handleAddProduct = async (e: React.FormEvent) => {
@@ -61,16 +61,15 @@ export default function Dashboard() {
     if (!myBusiness) return;
     try {
       await createProduct.mutateAsync({
-        body: {
-          businessSlug: myBusiness.slug,
+        data: {
+          businessId: myBusiness.id,
           name: productForm.name,
           description: productForm.description || undefined,
-          price: productForm.price || undefined,
-          unit: productForm.unit || undefined,
+          price: productForm.price || "0",
         }
       });
       toast({ title: "Product added!" });
-      setProductForm({ name: "", description: "", price: "", unit: "" });
+      setProductForm({ name: "", description: "", price: "" });
       setProductDialogOpen(false);
       refetchProducts();
     } catch {
@@ -120,28 +119,28 @@ export default function Dashboard() {
               <Card>
                 <CardContent className="p-4 text-center">
                   <Eye className="w-8 h-8 mx-auto mb-2 text-primary" />
-                  <p className="text-2xl font-bold">{analytics?.totalViews ?? 0}</p>
+                  <p className="text-2xl font-bold">{analytics?.profileViews ?? myBusiness?.viewCount ?? 0}</p>
                   <p className="text-xs text-muted-foreground">Total Views</p>
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="p-4 text-center">
                   <Phone className="w-8 h-8 mx-auto mb-2 text-green-500" />
-                  <p className="text-2xl font-bold">{analytics?.totalCallClicks ?? 0}</p>
+                  <p className="text-2xl font-bold">{analytics?.callClicks ?? 0}</p>
                   <p className="text-xs text-muted-foreground">Call Clicks</p>
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="p-4 text-center">
                   <MessageCircle className="w-8 h-8 mx-auto mb-2 text-[#25D366]" />
-                  <p className="text-2xl font-bold">{analytics?.totalWhatsappClicks ?? 0}</p>
+                  <p className="text-2xl font-bold">{analytics?.whatsappClicks ?? 0}</p>
                   <p className="text-xs text-muted-foreground">WhatsApp Clicks</p>
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="p-4 text-center">
                   <Inbox className="w-8 h-8 mx-auto mb-2 text-blue-500" />
-                  <p className="text-2xl font-bold">{enquiries?.length ?? 0}</p>
+                  <p className="text-2xl font-bold">{analytics?.enquiryCount ?? enquiries?.length ?? 0}</p>
                   <p className="text-xs text-muted-foreground">Enquiries</p>
                 </CardContent>
               </Card>
@@ -245,8 +244,8 @@ export default function Dashboard() {
                             <Input className="mt-1" value={productForm.price} onChange={e => setProductForm(p => ({ ...p, price: e.target.value }))} placeholder="e.g. 500" />
                           </div>
                           <div>
-                            <Label>Unit</Label>
-                            <Input className="mt-1" value={productForm.unit} onChange={e => setProductForm(p => ({ ...p, unit: e.target.value }))} placeholder="e.g. per kg, per hour" />
+                            <Label>Description</Label>
+                            <Input className="mt-1" value={productForm.description} onChange={e => setProductForm(p => ({ ...p, description: e.target.value }))} placeholder="Short description" />
                           </div>
                         </div>
                         <Button type="submit" className="w-full" disabled={createProduct.isPending}>
@@ -265,7 +264,7 @@ export default function Dashboard() {
                         <div className="flex-1">
                           <p className="font-semibold">{p.name}</p>
                           {p.description && <p className="text-sm text-muted-foreground line-clamp-2">{p.description}</p>}
-                          {p.price && <p className="text-sm font-bold text-primary mt-1">₹{p.price}{p.unit ? ` / ${p.unit}` : ""}</p>}
+                          {p.price && <p className="text-sm font-bold text-primary mt-1">₹{p.price}</p>}
                         </div>
                         <Button variant="ghost" size="icon" className="text-destructive shrink-0" onClick={() => handleDeleteProduct(p.id)}>
                           <Trash2 className="w-4 h-4" />
@@ -282,11 +281,11 @@ export default function Dashboard() {
                     <CardHeader><CardTitle className="text-base flex items-center gap-2"><TrendingUp className="w-4 h-4" />Activity Summary</CardTitle></CardHeader>
                     <CardContent className="space-y-3">
                       {[
-                        { label: "Total Views", value: analytics?.totalViews ?? 0 },
-                        { label: "Call Clicks", value: analytics?.totalCallClicks ?? 0 },
-                        { label: "WhatsApp Clicks", value: analytics?.totalWhatsappClicks ?? 0 },
-                        { label: "Website Clicks", value: analytics?.totalWebsiteClicks ?? 0 },
-                        { label: "Enquiries", value: analytics?.totalEnquiries ?? 0 },
+                        { label: "Total Views", value: analytics?.profileViews ?? 0 },
+                        { label: "Call Clicks", value: analytics?.callClicks ?? 0 },
+                        { label: "WhatsApp Clicks", value: analytics?.whatsappClicks ?? 0 },
+                        { label: "Website Clicks", value: analytics?.websiteClicks ?? 0 },
+                        { label: "Enquiries", value: analytics?.enquiryCount ?? 0 },
                       ].map(item => (
                         <div key={item.label} className="flex items-center justify-between">
                           <span className="text-sm text-muted-foreground">{item.label}</span>

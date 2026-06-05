@@ -1,8 +1,8 @@
 import { useParams, Link } from "wouter";
 import { useState } from "react";
 import {
-  useGetBusiness, useListReviews, useSubmitReview,
-  useListProducts, useSubmitEnquiry, useTrackEvent
+  useGetBusiness, useSubmitReview,
+  useSubmitEnquiry, useTrackEvent
 } from "@workspace/api-client-react";
 import Layout from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
@@ -24,13 +24,14 @@ export default function BusinessDetail() {
   const { slug } = useParams<{ slug: string }>();
   const { toast } = useToast();
   const { data: business, isLoading } = useGetBusiness(slug!);
-  const { data: reviews } = useListReviews({ businessSlug: slug, status: "approved" });
-  const { data: products } = useListProducts({ businessSlug: slug });
   const submitReview = useSubmitReview();
   const submitEnquiry = useSubmitEnquiry();
   const trackEvent = useTrackEvent();
 
-  const [reviewForm, setReviewForm] = useState({ reviewer_name: "", rating: 5, content: "" });
+  const reviews = business?.reviews ?? [];
+  const products = business?.products ?? [];
+
+  const [reviewForm, setReviewForm] = useState({ reviewerName: "", rating: 5, content: "" });
   const [enquiryForm, setEnquiryForm] = useState({ name: "", phone: "", email: "", message: "" });
   const [showAllReviews, setShowAllReviews] = useState(false);
 
@@ -40,17 +41,17 @@ export default function BusinessDetail() {
   });
 
   useEffect(() => {
-    if (slug) {
-      trackEvent.mutate({ body: { businessSlug: slug, eventType: "view" } });
+    if (business?.id) {
+      trackEvent.mutate({ data: { entityId: business.id, entityType: "business", eventType: "view" } });
     }
-  }, [slug]);
+  }, [business?.id]);
 
   const handleReview = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await submitReview.mutateAsync({ body: { businessSlug: slug!, ...reviewForm } });
+      await submitReview.mutateAsync({ data: { businessId: business!.id, reviewerName: reviewForm.reviewerName, rating: reviewForm.rating, content: reviewForm.content } });
       toast({ title: "Review submitted!", description: "Your review is pending approval." });
-      setReviewForm({ reviewer_name: "", rating: 5, content: "" });
+      setReviewForm({ reviewerName: "", rating: 5, content: "" });
     } catch {
       toast({ title: "Error", description: "Could not submit review.", variant: "destructive" });
     }
@@ -59,7 +60,7 @@ export default function BusinessDetail() {
   const handleEnquiry = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await submitEnquiry.mutateAsync({ body: { businessSlug: slug!, ...enquiryForm } });
+      await submitEnquiry.mutateAsync({ data: { businessId: business!.id, ...enquiryForm } });
       toast({ title: "Enquiry sent!", description: "The business will contact you soon." });
       setEnquiryForm({ name: "", phone: "", email: "", message: "" });
     } catch {
@@ -96,7 +97,7 @@ export default function BusinessDetail() {
     );
   }
 
-  const displayedReviews = showAllReviews ? (reviews || []) : (reviews || []).slice(0, 3);
+  const displayedReviews = showAllReviews ? reviews : reviews.slice(0, 3);
 
   return (
     <Layout>
@@ -176,9 +177,7 @@ export default function BusinessDetail() {
                         <h3 className="font-semibold">{p.name}</h3>
                         {p.description && <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{p.description}</p>}
                         {p.price && (
-                          <p className="mt-2 font-bold text-primary">
-                            ₹{p.price}{p.unit ? ` / ${p.unit}` : ""}
-                          </p>
+                          <p className="mt-2 font-bold text-primary">₹{p.price}</p>
                         )}
                       </div>
                     ))}
@@ -191,7 +190,7 @@ export default function BusinessDetail() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <ThumbsUp className="w-5 h-5" />
-                  Reviews ({reviews?.length || 0})
+                  Reviews ({reviews.length})
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
@@ -201,7 +200,7 @@ export default function BusinessDetail() {
                   displayedReviews.map(r => (
                     <div key={r.id} className="border-b pb-4 last:border-0">
                       <div className="flex items-center justify-between mb-2">
-                        <span className="font-semibold">{r.reviewerName}</span>
+                        <span className="font-semibold">{(r as any).reviewerName}</span>
                         <div className="flex items-center gap-1 text-amber-500">
                           {Array.from({ length: r.rating }).map((_, i) => (
                             <Star key={i} className="w-3 h-3 fill-current" />
@@ -212,9 +211,9 @@ export default function BusinessDetail() {
                     </div>
                   ))
                 )}
-                {(reviews?.length || 0) > 3 && (
+                {reviews.length > 3 && (
                   <Button variant="ghost" size="sm" onClick={() => setShowAllReviews(!showAllReviews)} className="w-full">
-                    {showAllReviews ? <><ChevronUp className="w-4 h-4 mr-2" /> Show Less</> : <><ChevronDown className="w-4 h-4 mr-2" /> Show All {reviews?.length} Reviews</>}
+                    {showAllReviews ? <><ChevronUp className="w-4 h-4 mr-2" /> Show Less</> : <><ChevronDown className="w-4 h-4 mr-2" /> Show All {reviews.length} Reviews</>}
                   </Button>
                 )}
 
@@ -224,7 +223,7 @@ export default function BusinessDetail() {
                   <form onSubmit={handleReview} className="space-y-4">
                     <div>
                       <Label>Your Name</Label>
-                      <Input className="mt-1" value={reviewForm.reviewer_name} onChange={e => setReviewForm(p => ({ ...p, reviewer_name: e.target.value }))} required placeholder="Enter your name" />
+                      <Input className="mt-1" value={reviewForm.reviewerName} onChange={e => setReviewForm(p => ({ ...p, reviewerName: e.target.value }))} required placeholder="Enter your name" />
                     </div>
                     <div>
                       <Label>Rating</Label>
@@ -253,21 +252,21 @@ export default function BusinessDetail() {
             <Card>
               <CardContent className="p-5 space-y-3">
                 {business.phone && (
-                  <a href={`tel:${business.phone}`} className="block" onClick={() => trackEvent.mutate({ body: { businessSlug: slug!, eventType: "call_click" } })}>
+                  <a href={`tel:${business.phone}`} className="block" onClick={() => trackEvent.mutate({ data: { entityId: business.id, entityType: "business", eventType: "call_click" } })}>
                     <Button className="w-full" size="lg">
                       <Phone className="mr-2 w-4 h-4" /> Call Now
                     </Button>
                   </a>
                 )}
                 {business.whatsapp && (
-                  <a href={`https://wa.me/${business.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent.mutate({ body: { businessSlug: slug!, eventType: "whatsapp_click" } })}>
+                  <a href={`https://wa.me/${business.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent.mutate({ data: { entityId: business.id, entityType: "business", eventType: "whatsapp_click" } })}>
                     <Button className="w-full bg-[#25D366] hover:bg-[#20BD5A] text-white" size="lg">
                       <MessageCircle className="mr-2 w-4 h-4" /> WhatsApp
                     </Button>
                   </a>
                 )}
                 {business.website && (
-                  <a href={business.website} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent.mutate({ body: { businessSlug: slug!, eventType: "website_click" } })}>
+                  <a href={business.website} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent.mutate({ data: { entityId: business.id, entityType: "business", eventType: "website_click" } })}>
                     <Button variant="outline" className="w-full" size="lg">
                       <Globe className="mr-2 w-4 h-4" /> Visit Website
                     </Button>

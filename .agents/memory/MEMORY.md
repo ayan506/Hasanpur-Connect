@@ -1,0 +1,3 @@
+- [API hook mutation shapes](api-mutations.md) — all mutations use `{id, data}` not `{id, body}` or `{slug, body}`; list params use `businessId` not `businessSlug`
+- [Analytics fields](analytics-fields.md) — BusinessAnalytics uses profileViews/callClicks/whatsappClicks/websiteClicks/enquiryCount; analytics/business/:id takes numeric ID only
+- [Schema gotchas](schema-gotchas.md) — BlogPost has no publishedAt/authorName-on-list/slug-in-input; Product has no unit; WebDevEnquiry has no email/status; CategoryStat uses categoryName not name

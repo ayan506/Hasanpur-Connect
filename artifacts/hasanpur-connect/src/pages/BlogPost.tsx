@@ -66,16 +66,16 @@ export default function BlogPostPage() {
               <User className="w-4 h-4" /> {post.authorName}
             </span>
           )}
-          {post.publishedAt && (
+          {post.createdAt && (
             <span className="flex items-center gap-1">
               <Calendar className="w-4 h-4" />
-              {new Date(post.publishedAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}
+              {new Date(post.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}
             </span>
           )}
         </div>
 
         <div className="prose prose-slate dark:prose-invert max-w-none leading-relaxed">
-          {post.content.split("\n").map((para, i) => (
+          {(post.content ?? "").split("\n").map((para, i) => (
             para.trim() ? <p key={i} className="mb-4 text-muted-foreground">{para}</p> : <br key={i} />
           ))}
         </div>

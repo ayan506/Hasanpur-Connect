@@ -60,8 +60,12 @@ router.get("/summary", async (_req, res) => {
     ORDER BY date ASC
   `);
 
+  const [{ total: totalViews }] = await db.select({ total: sql<number>`coalesce(sum(view_count),0)::int` }).from(businessesTable);
+  const [{ total: totalViewEvents }] = await db.select({ total: sql<number>`count(*)::int` }).from(analyticsEventsTable);
+
   return res.json({
     totalBusinesses, premiumBusinesses, verifiedBusinesses, pendingBusinesses,
+    totalViews, totalViewEvents,
     totalReviews, totalEnquiries, totalProducts, totalBlogPosts,
     topCategories,
     mostViewedBusinesses: mostViewed.map((b) => ({

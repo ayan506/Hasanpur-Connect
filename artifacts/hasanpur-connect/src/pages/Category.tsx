@@ -9,7 +9,7 @@ import { useMetaTags } from "@/hooks/use-meta-tags";
 export default function CategoryPage() {
   const { slug } = useParams<{ slug: string }>();
   const { data: categories } = useListCategories();
-  const { data: businesses, isLoading } = useListBusinesses({ category: slug, limit: 50 });
+  const { data: businessList, isLoading } = useListBusinesses({ category: slug, limit: 50 });
 
   const category = categories?.find(c => c.slug === slug);
   useMetaTags({
@@ -38,7 +38,7 @@ export default function CategoryPage() {
       <div className="container mx-auto px-4 py-10">
         <div className="flex items-center justify-between mb-6">
           <p className="text-muted-foreground text-sm">
-            {isLoading ? "Loading..." : `${businesses?.length || 0} businesses in this category`}
+            {isLoading ? "Loading..." : `${businessList?.businesses?.length || 0} businesses in this category`}
           </p>
           <div className="flex flex-wrap gap-2">
             {categories?.slice(0, 6).map(cat => (
@@ -57,7 +57,7 @@ export default function CategoryPage() {
               <div key={i} className="h-72 rounded-xl bg-muted animate-pulse" />
             ))}
           </div>
-        ) : !businesses?.length ? (
+        ) : !businessList?.businesses?.length ? (
           <div className="text-center py-20 text-muted-foreground">
             <Building2 className="w-16 h-16 mx-auto mb-4 opacity-20" />
             <p className="text-xl font-semibold mb-2">No businesses yet</p>
@@ -68,7 +68,7 @@ export default function CategoryPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {businesses.map(b => (
+            {businessList!.businesses.map(b => (
               <BusinessCard key={b.id} business={b} />
             ))}
           </div>

@@ -65,10 +65,10 @@ export default function BlogPage() {
                             <User className="w-3 h-3" /> {post.authorName}
                           </span>
                         )}
-                        {post.publishedAt && (
+                        {post.createdAt && (
                           <span className="flex items-center gap-1">
                             <Calendar className="w-3 h-3" />
-                            {new Date(post.publishedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                            {new Date(post.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
                           </span>
                         )}
                       </div>
